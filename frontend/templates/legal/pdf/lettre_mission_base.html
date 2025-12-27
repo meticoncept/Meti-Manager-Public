@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* --- CONFIGURATION GENERALE --- */
+        @page {
+            size: A4;
+            margin: 1.5cm 2cm;
+            @bottom-center {
+                content: "Page " counter(page) " / " counter(pages);
+                font-family: "Open Sans", Helvetica, sans-serif; font-size: 8pt; color: #999;
+            }
+        }
+        body { font-family: "Open Sans", Helvetica, Arial, sans-serif; font-size: 9.5pt; line-height: 1.5; color: #444; margin: 0; padding: 0; }
+
+        /* TITRES */
+        h1 {
+            color: #2c3e50; font-size: 20pt; text-transform: uppercase; text-align: center;
+            letter-spacing: 3px; margin-bottom: 35px; padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        h2 {
+            background-color: #2c3e50; color: #fff; font-size: 10.5pt; padding: 6px 12px;
+            text-transform: uppercase; margin-top: 25px; margin-bottom: 15px; border-radius: 4px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: #3498db; font-size: 10pt; font-weight: bold;
+            margin-top: 15px; margin-bottom: 5px;
+            border-bottom: 1px solid #eee; padding-bottom: 3px;
+            page-break-after: avoid;
+        }
+
+        /* EN-TÊTE */
+        .header-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 30px; border: none; }
+        .header-table td { vertical-align: top; padding: 0; border: none; }
+
+        .party-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            height: 190px;
+        }
+        .party-card::before { content: ""; display: block; position: absolute; top: 0; left: 0; width: 100%; height: 5px; }
+        .party-card.pro::before { background-color: #2c3e50; }
+        .party-card.client::before { background-color: #3498db; }
+
+        .party-role { font-size: 7.5pt; text-transform: uppercase; color: #999; margin-bottom: 5px; display: block; letter-spacing: 1px; }
+        .party-name { font-size: 11pt; font-weight: bold; color: #222; margin-bottom: 8px; display: block; }
+        .party-info { font-size: 9pt; line-height: 1.35; color: #555; }
+
+        /* LISTES */
+        ul { list-style: none; padding-left: 0; margin-top: 0; margin-bottom: 15px; }
+        li { padding-left: 12px; position: relative; margin-bottom: 4px; font-size: 9pt; text-align: justify; }
+        li::before { content: "•"; color: #3498db; font-weight: bold; position: absolute; left: 0; font-size: 12pt; line-height: 10pt; }
+
+        .checkbox-item { padding-left: 20px; }
+        .checkbox-item::before { content: "☐"; color: #555; font-size: 11pt; left: 0; position: absolute; }
+        .checkbox-item.checked::before { content: "☒"; color: #2c3e50; font-weight: bold; position: absolute; left: 0; }
+
+        /* TABLEAU PRIX */
+        .prices-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 15px 0; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; }
+        .prices-table th { background-color: #f8f9fa; color: #2c3e50; font-weight: bold; font-size: 8.5pt; padding: 10px; text-align: left; border-bottom: 1px solid #e0e0e0; text-transform: uppercase; }
+        .prices-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; font-size: 9pt; }
+        .prices-table tr:last-child td { border-bottom: none; }
+        .amount { text-align: right; font-family: monospace; font-weight: bold; color: #2c3e50; }
+
+        /* INFO BOX */
+        .info-box { background-color: #f0f8ff; border: 1px solid #d0e6f8; border-left: 4px solid #3498db; border-radius: 4px; padding: 12px; margin: 15px 0; font-size: 9pt; text-align: justify; page-break-inside: avoid; }
+
+        /* SIGNATURES */
+        .sig-box { margin-top: 30px; padding: 20px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; page-break-inside: avoid; }
+        .legal { text-align: justify; margin-bottom: 8px; font-size: 9.5pt; }
+    </style>
+</head>
+<body>
+
+    {% if cabinet.logo %}
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="file://{{ MEDIA_ROOT }}/{{ cabinet.logo }}" style="height: 65px;">
+    </div>
+    {% endif %}
+
+    <h1>LETTRE DE MISSION</h1>
+
+    <table class="header-table">
+        <tr>
+            <td width="48%">
+                <div class="party-card pro">
+                    <span class="party-role">LE PROFESSIONNEL (PRESTATAIRE)</span>
+                    <span class="party-name">{{ cabinet.nom }}</span>
+                    <div class="party-info">
+                        {{ cabinet.rue }}<br>
+                        {{ cabinet.code_postal }} {{ cabinet.ville }}<br><br>
+                        <strong>BCE :</strong> {{ cabinet.numero_tva }}<br>
+                        <strong>ITAA :</strong> {{ cabinet.numero_itaa }}
+                        {% if cabinet.unite_etablissement %}<br><strong>Unité d'étab. :</strong> {{ cabinet.unite_etablissement }}{% endif %}
+                        <br><br>
+                        <em>Représenté par : {{ cabinet.representant_legal }}</em><br>
+                        <span style="font-size: 8pt; color: #666;">
+                            (N° ITAA : {{ cabinet.representant_itaa|default:"........" }}
+                            {% if cabinet.representant_tva %} / TVA : {{ cabinet.representant_tva }}{% endif %})
+                        </span>
+                    </div>
+                </div>
+            </td>
+            <td width="4%"></td>
+            <td width="48%">
+                <div class="party-card client">
+                    <span class="party-role">LE CLIENT (BENEFICIAIRE)</span>
+                    <span class="party-name">{% if is_pm %}{{ client.denomination }}{% else %}{{ client.nom_complet }}{% endif %}</span>
+                    <div class="party-info">
+                        {{ client.rue }}<br>
+                        {{ client.code_postal }} {{ client.ville }}<br><br>
+                        
+                        {% if is_pm %}
+                            <strong>BCE :</strong> {{ client.numero_entreprise }}<br>
+                            {% if client.numero_tva %}
+                                <strong>TVA :</strong> {{ client.numero_tva }}<br>
+                            {% endif %}
+                            <strong>Forme :</strong> {{ client.get_forme_juridique_display }}
+                        {% else %}
+                            <strong>NN :</strong> {{ client.registre_national }}
+                            {% if client.numero_entreprise %}
+                                <br><strong>BCE :</strong> {{ client.numero_entreprise }}
+                            {% endif %}
+                            {% if client.numero_tva %}
+                                <br><strong>TVA :</strong> {{ client.numero_tva }}
+                            {% endif %}
+                        {% endif %}
+                        
+                        {% if client.unite_etablissement %}<br><strong>Unité d'étab. :</strong> {{ client.unite_etablissement }}{% endif %}
+                        <br><br>
+                        
+                        {% if is_pm %}
+                            <em>Représenté par : {{ client.representant_legal_nom|default:"____________________" }}</em>
+                        {% else %}
+                            {% if client.representant_legal_nom %}
+                                <em>Représenté par : {{ client.representant_legal_nom }}</em>
+                            {% endif %}
+                        {% endif %}
+                    </div>      
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Article 1. Mission</h2>
+    <p class="legal">Le Client confie au Professionnel, qui l'accepte, la mission de tenue de comptabilité et de conseil fiscal, comprenant notamment :</p>
+    
+    <h3>a) Sous l'angle de l'organisation comptable</h3>
+    <ul>
+        <li>La tenue de la comptabilité</li>
+        <li>Conseils relatifs à l'organisation comptable et administrative</li>
+    </ul>
+
+    {% if is_pm %}
+    <h3>b) Sous l'angle du droit des sociétés</h3>
+    <ul>
+        <li>La rédaction des comptes annuels</li>
+        <li>La préparation de l'assemblée générale annuelle en vue de l'approbation des comptes annuels</li>
+        <li>Dépôt des comptes annuels approuvés à la Banque Nationale de Belgique</li>
+        <li>Assistance relative au respect du droit des sociétés</li>
+        <li>L'accomplissement, si le client nous mandate, des obligations dans le registre UBO (Inscription initiale et actualisation)</li>
+    </ul>
+    {% endif %}
+
+    <h3>{% if is_pm %}c){% else %}b){% endif %} Sous l'angle fiscal</h3>
+    <ul>
+        <li>L'accomplissement des formalités administratives relatives aux obligations fiscales</li>
+        <li>Rédaction et/ou dépôt de déclarations T.V.A. (Mensuelles/Trimestrielles) : {{ client.get_regime_tva_display|upper|default:"NÉANT" }}</li>
+        <li>Rédaction et/ou dépôt des déclarations d'impôts : {% if is_pm %}ISOC : OUI{% else %}IPP : OUI{% endif %}</li>
+        {% if client.mission_dirigeant %}<li>Rédaction de la déclaration fiscale du/des dirigeant(s) (IPP) : OUI</li>{% endif %}
+        <li>Assurer la défense des intérêts du client auprès des administrations fiscales</li>
+    </ul>
+
+    <h3>{% if is_pm %}d){% else %}c){% endif %} Sous l'angle de la fourniture de conseils</h3>
+    <ul>
+        <li>Conseils relatifs à la constitution d'une société</li>
+        <li>Aide à la rédaction d'un plan financier</li>
+        <li>Informations relatives à l'application de la législation relative aux baux commerciaux</li>
+        <li>Aide à l'obtention de subsides</li>
+        <li>Conseils en termes d'analyse financière de l'entreprise (ex. tableaux de bord, situations intermédiaires)</li>
+    </ul>
+
+    <h2>Article 1bis. Début de la mission</h2>
+    <p class="legal">
+        La mission prend cours le {{ client.date_debut_mission|date:"d/m/Y"|default:date_jour|date:"d/m/Y" }} et implique une première intervention du professionnel pour :
+    </p>
+    <ul>
+        <li class="checkbox-item checked">La tenue de la comptabilité à partir du : {{ client.date_debut_compta|date:"d/m/Y"|default:"..............." }}</li>
+        <li class="checkbox-item checked">
+            La rédaction et l'introduction de la déclaration TVA à partir de : 
+            {{ client.periode_debut_tva|default:"..............." }}
+        </li>
+        <li class="checkbox-item checked">
+            La préparation et l'introduction de la déclaration aux contributions (in)directes à partir de la déclaration 
+            {{ client.debut_impot_annee|default:"2025" }} (Revenus {{ client.debut_impot_annee|add:"-1" }})
+        </li>
+        {% if is_pm %}
+        <li class="checkbox-item checked">
+            La clôture de l'exercice comptable et la rédaction des comptes annuels au 
+            {{ client.date_cloture_premier_bilan|date:"d/m/Y"|default:"31/12/2025" }}
+        </li>
+        {% endif %}
+    </ul>
+
+    <h2>Article 2. Calcul des honoraires</h2>
+    <p class="legal">Les tarifs horaires convenus correspondent aux montants en euros et hors TVA repris à titre exemplatif dans le tableau ci-après :</p>
+
+    <table class="prices-table">
+        <thead>
+            <tr><th width="75%">Type de prestations</th><th width="25%" style="text-align: right;">Tarif (HTVA)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Enregistrement comptable</td><td class="amount">{{ cabinet.tarif_comptabilite }} €/h</td></tr>
+            <tr><td>Déclaration TVA</td><td class="amount">{{ cabinet.tarif_fiscalite_tva }} €/acte</td></tr>
+            <tr><td>Listing TVA</td><td class="amount">{{ cabinet.tarif_listing_tva }} €/an</td></tr>
+            <tr><td>Etablissement fiches 281 & 325</td><td class="amount">{{ cabinet.tarif_fiche_281 }} €/p</td></tr>
+            <tr><td>Déclaration Fiscale ({% if is_pm %}ISOC{% else %}IPP{% endif %})</td><td class="amount">{% if is_pm %}{{ cabinet.tarif_fiscalite_isoc }}{% else %}{{ cabinet.tarif_fiscalite_ipp }}{% endif %} €</td></tr>
+            {% if is_pm %}
+            <tr><td>Etablissement des comptes annuels</td><td class="amount">{{ cabinet.tarif_comptes_annuels }} €</td></tr>
+            <tr><td>Clôture comptable</td><td class="amount">{{ cabinet.tarif_cloture }} €</td></tr>
+            <tr><td>Formalités Moniteur Belge</td><td class="amount">{{ cabinet.tarif_moniteur }} €</td></tr>
+            {% endif %}
+            <tr><td>Déclaration au précompte professionnel</td><td class="amount">{{ cabinet.tarif_precompte }} €</td></tr>
+            <tr><td>Attestations de revenus, mails, courriers, etc</td><td class="amount">{{ cabinet.tarif_administratif }} € / dde</td></tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        {% if client.forfait_prorata_montant > 0 %}
+        <p style="margin-bottom: 12px;">
+            Pour l’année {{ client.forfait_prorata_annee }}, le forfait a été adapté selon le volume de travail et s’élèvera à 
+            {{ client.forfait_prorata_montant }} € hors TVA facturé en {{ client.forfait_prorata_factures }} fois.
+        </p>
+        {% endif %}
+
+        <p style="margin-bottom: 12px;">
+            A partir de l’année {{ client.forfait_pleine_annee }}, le forfait a été adapté selon le volume de travail estimé et s’élèvera à 
+            {{ client.forfait_pleine_montant }} € hors TVA facturé en {{ client.phrase_facturation_trimestrielle }}.
+        </p>
+        
+        <p class="legal" style="font-size: 9pt; color: #555;">
+            Ce montant est basé sur le volume de travail estimé à ce jour (le nombre de documents à traiter, les déclarations de TVA trimestrielles/mensuelles...), le niveau de difficulté du dossier, la nature de l’activité et le temps estimé que le personnel spécialisé du professionnel devra y consacrer. Si l’un de ces facteurs devait évoluer dans le futur, les honoraires seront adaptés en fonction.
+        </p>
+        
+        <p class="legal" style="font-size: 9pt;">Ne sont pas inclus dans le budget susmentionné :</p>
+        
+        <ul style="margin-bottom: 10px;">
+            <li>Le contrôle et/ou le redressement de comptes en raison d’erreurs ou manquements constatés dans les comptabilisations antérieures à la prise de cours de la mission ;</li>
+            <li>L’assistance et l’accompagnement lors de contrôles fiscaux et/ou administratifs ;</li>
+            <li>L’assistance spécifique qui pourrait être demandée, comme le conseil en législation sociale, en matière financière, fiscale ou administrative, la présence à des réunions, etc.</li>
+        </ul>
+        <p class="legal" style="font-size: 9pt;">
+            Cette liste n’est pas limitative ni exhaustive et vise toutes les prestations qui ne sont pas reprises dans la « description de la mission », telle que mentionnée à l’article 1.
+            <br><br>
+            Sauf stipulation écrite contraire entre les parties, les services que le professionnel exécute pour le client, en dehors du cadre de la mission décrite ci-dessus, sont portés en compte au client, sur la base des tarifs horaires qui sont applicables au moment où les services en question sont fournis. Le montant mentionné ci-dessus a été calculé en tenant compte que toute l’information nécessaire à l’exécution des services est transmise à temps par le client et que cette information est complète, précise et structurée – ceci en exécution des obligations propres du client. 
+            <br><br>
+            Le cas échéant, si les manquements ne devaient pas cesser après que le client ait été mis en demeure d’y remédier par courrier recommandé, le professionnel pourra alors considérer que l’exécution de la convention est devenue impossible et constater la résolution de la convention aux torts du client, conformément aux conditions générales.
+        </p>
+    </div>
+
+    <h2>Article 3. Facturation</h2>
+    <p class="legal">
+        Le professionnel établira pour les prestations susmentionnées une note d'honoraires trimestrielle, qu'il adressera au client.
+    </p>
+
+    <h2>Article 4. Indexation</h2>
+    <p class="legal">
+        Les honoraires sont adaptés annuellement le 1er janvier à l'index des prix à la consommation / à l'index santé / à l'index ABEX sur la base de la formule suivante : 
+        <em>Nouveau tarif = ancien tarif x nouvel index / Index de base</em>.
+        L'index de base est celui du mois précédent la conclusion du contrat.
+    </p>
+
+    <h2>Article 5. Frais</h2>
+    <p class="legal">
+        Les honoraires ne comportent pas la TVA, les frais de publication à la Banque nationale de Belgique, les frais de déplacement, les livres légaux, les frais d'administration et de secrétariat, et d'autres frais avancés.
+        Les autres frais et/ou débours effectués pour le compte du client sont facturés au prix coûtant.
+    </p>
+
+    <h2>Article 6. Lieu d'exécution de la mission</h2>
+    <p class="legal">
+        Les pièces, livres et documents peuvent être déplacés. Le professionnel peut les détenir le temps nécessaire à l'exécution de sa mission.
+        Le client a toujours le droit de les consulter.
+    </p>
+
+    <h2>Article 7. Conservation des pièces</h2>
+    <p class="legal">Il incombe au client de conserver les pièces et documents comptables qui lui sont remis par le professionnel durant les délais légaux et réglementaires.</p>
+
+    <h2>Article 8. Collecte et traitement des données à caractère personnel</h2>
+    <p class="legal">Dans le cadre de l'exécution de la présente mission, le professionnel sera amené à collecter et à traiter des données à caractère personnel conformément aux conditions générales.</p>
+
+    <h2>Article 9. Confirmation et accord</h2>
+    <p class="legal">
+        En signant la lettre de mission, les parties confirment expressément leur accord avec les conditions qui sont reprises dans cette lettre de mission, ainsi qu'avec les conditions générales qui sont annexées à la présente lettre de mission et réputées constituer un ensemble.
+        Les conditions générales C&D COMPTA annexées font partie intégrante de la présente lettre de mission.
+    </p>
+
+    {% if client.article_10_actif %}
+    <h2>Article 10. {{ client.article_10_titre }}</h2>
+    <p class="legal">{{ client.article_10_contenu|linebreaksbr }}</p>
+    {% endif %}
+
+    {% if client.dispositions_hors_article %}
+    <div style="margin-top: 20px; page-break-inside: avoid;">
+        <p class="legal" style="font-weight: bold; text-decoration: underline;">Dispositions particulières :</p>
+        <p class="legal">{{ client.dispositions_hors_article|linebreaksbr }}</p>
+    </div>
+    {% endif %}
+
+    <div class="sig-box">
+        <p>Fait à <strong>{{ cabinet.ville }}</strong>, le <strong>{{ date_jour|date:"d/m/Y" }}</strong></p>
+        <p style="font-size: 9pt; color: #777;">en deux exemplaires, dont chaque partie déclare en avoir reçu un.</p>
+
+        <table style="width: 100%; margin-top: 20px; border:none;">
+            <tr>
+                <td width="50%" style="border:none; vertical-align: top;">
+                    <strong>{{ cabinet.nom }}</strong><br>
+                    <span style="font-size: 8.5pt;">Représentée par : {{ cabinet.representant_legal }}</span><br>
+                    <span style="font-size: 8pt; color: #888;">(Lu et approuvé)</span>
+                    <br><br><br><br><br><br>
+                    {% if cabinet.signature_manuscrite %}
+                    <img src="file://{{ MEDIA_ROOT }}/{{ cabinet.signature_manuscrite }}" style="height: 50px;">
+                    {% endif %}
+                </td>
+                
+                <td width="50%" style="border:none; vertical-align: top;">
+                    <strong>Le Client :</strong><br>
+                    {% if is_pm %}
+                        <strong>{{ client.denomination }}</strong><br>
+                        <span style="font-size: 8.5pt;">Représenté par : {{ client.representant_legal_nom|default:"____________________" }}</span><br>
+                        <span style="font-size: 8.5pt;">(Qualité : {{ client.qualite_representant }})</span><br>
+                        <span style="font-size: 8pt; color: #888;">(Lu et approuvé)</span>
+                        <br><br><br><br><br><br>
+                    {% else %}
+                        <strong>{{ client.nom_complet }}</strong><br>
+                        <span style="font-size: 8pt; color: #888;">(Lu et approuvé)</span>
+                        {% if client.representant_legal_nom %}
+                            <br><span style="font-size: 8.5pt;">Représenté par : {{ client.representant_legal_nom }}</span>
+                        {% endif %}
+                        <br><br><br><br><br><br>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

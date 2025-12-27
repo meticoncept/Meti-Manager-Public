@@ -1,0 +1,238 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<div class="h-[calc(100vh-2rem)] flex flex-col gap-6 p-6 bg-slate-50" x-data="inboxData()">
+    
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-blue-600 p-6 flex justify-between items-center flex-none">
+        
+        <div class="flex items-center gap-6 w-full max-w-5xl">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">Meti-Inbox</h1>
+                    <p class="text-xs text-slate-500">Centralisation des emails clients</p>
+                </div>
+            </div>
+            
+            <div class="h-8 w-px bg-slate-200 mx-2 hidden md:block"></div>
+
+            <form method="get" class="flex-1 relative max-w-lg">
+                <input type="hidden" name="filter" value="{{ current_filter }}">
+                <span class="absolute left-3 top-2.5 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Rechercher un expéditeur, un sujet..." 
+                       class="w-full pl-9 pr-4 py-2 rounded-md border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm placeholder-slate-400 shadow-sm transition-all">
+            </form>
+        </div>
+
+        <div class="flex gap-3">
+            <form method="post" action="{% url 'inbox:sync_emails' %}">
+                {% csrf_token %}
+                <button type="submit" class="group flex items-center gap-2 bg-white text-slate-700 hover:text-blue-700 border border-slate-300 hover:border-blue-300 px-4 py-2 rounded-lg font-bold shadow-sm transition-all text-sm">
+                    <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Synchroniser
+                </button>
+            </form>
+            <a href="{% url 'inbox:settings' %}" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-transparent" title="Paramètres">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </a>
+        </div>
+    </div>
+
+    <div class="flex-1 flex gap-6 overflow-hidden">
+        
+        <div class="w-64 flex-shrink-0 flex flex-col gap-4">
+            <a href="#" class="flex items-center justify-center w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-transform transform hover:scale-[1.02]">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Nouveau message
+            </a>
+
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                <nav class="flex flex-col p-2 space-y-1">
+                    <a href="?filter=inbox" class="flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-medium transition-colors {% if current_filter == 'inbox' %}bg-blue-50 text-blue-700 border-l-4 border-blue-600{% else %}text-slate-600 hover:bg-slate-50 border-l-4 border-transparent{% endif %}">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                            Boîte de réception
+                        </span>
+                        {% if count_inbox > 0 %}
+                            <span class="bg-blue-100 text-blue-700 py-0.5 px-2 rounded-full text-xs font-bold">{{ count_inbox }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="?filter=starred" class="flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-medium transition-colors {% if current_filter == 'starred' %}bg-yellow-50 text-yellow-700 border-l-4 border-yellow-500{% else %}text-slate-600 hover:bg-slate-50 border-l-4 border-transparent{% endif %}">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                            Favoris
+                        </span>
+                        {% if count_starred > 0 %}
+                            <span class="bg-yellow-100 text-yellow-700 py-0.5 px-2 rounded-full text-xs font-bold">{{ count_starred }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="?filter=archived" class="flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-medium transition-colors {% if current_filter == 'archived' %}bg-green-50 text-green-700 border-l-4 border-green-600{% else %}text-slate-600 hover:bg-slate-50 border-l-4 border-transparent{% endif %}">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                            Archives
+                        </span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="flex-1 bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-indigo-600 overflow-hidden flex flex-col relative">
+            
+            <form method="post" id="bulkForm" class="flex flex-col h-full">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="bulkActionInput">
+
+                <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    <div class="w-10 text-center">
+                        <input type="checkbox" @click="toggleAll" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4">
+                    </div>
+                    <div class="flex-1 ml-2">Sujet / Expéditeur</div>
+                    <div class="w-32 text-right px-6">Date</div>
+                    <div class="w-16"></div>
+                </div>
+
+                <div x-show="selected.length > 0" 
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 translate-y-10"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl z-50 flex items-center gap-4 border border-slate-700 backdrop-blur-sm bg-opacity-95"
+                     style="display: none;">
+                    
+                    <span class="text-sm font-bold"><span x-text="selected.length"></span> sélectionné(s)</span>
+                    
+                    <div class="h-6 w-px bg-slate-600 mx-2"></div>
+
+                    <button type="submit" @click="submitBulk('archive')" class="flex items-center gap-2 hover:text-green-400 transition-colors text-sm font-medium">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                        Archiver
+                    </button>
+
+                    <button type="submit" @click="submitBulk('delete')" class="flex items-center gap-2 hover:text-red-400 transition-colors text-sm font-medium">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        Supprimer
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto bg-slate-100 flex-1">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <tbody>
+                            {% for email in emails %}
+                            <tr class="group transition-all cursor-pointer border-b border-slate-200
+                                {% if not email.is_processed %}
+                                    bg-white border-l-4 border-l-blue-600 shadow-sm z-10 relative
+                                {% else %}
+                                    bg-slate-50/50 border-l-4 border-l-transparent text-slate-500 hover:bg-white hover:text-slate-800
+                                {% endif %}"
+                                :class="{'bg-indigo-50 border-l-indigo-400': selected.includes('{{ email.id }}')}">
+                                
+                                <td class="pl-4 py-4 w-10 text-center">
+                                    <input type="checkbox" value="{{ email.id }}" x-model="selected" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4" onclick="event.stopPropagation();">
+                                    <input type="checkbox" name="selected_ids" value="{{ email.id }}" x-model="selected" class="hidden">
+                                </td>
+
+                                <td class="px-3 py-4 w-1/4 whitespace-nowrap" onclick="window.location='{% url 'inbox:email_detail' email.id %}'">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-white
+                                            {% if not email.is_processed %}bg-gradient-to-br from-blue-500 to-indigo-600 text-white{% else %}bg-slate-200 text-slate-500{% endif %}">
+                                            {{ email.sender_name|slice:":1" }}
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <div class="truncate {% if not email.is_processed %}font-bold text-slate-900{% else %}font-medium{% endif %}">
+                                                {{ email.sender_name }}
+                                            </div>
+                                            {% if email.client %}
+                                                <div class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100 mt-0.5">
+                                                    🏢 {{ email.client|truncatechars:20 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-3 py-4" onclick="window.location='{% url 'inbox:email_detail' email.id %}'">
+                                    <div class="flex items-center gap-2 max-w-2xl">
+                                        {% if email.is_starred %}
+                                            <span class="text-yellow-400 text-lg mr-1">★</span>
+                                        {% endif %}
+                                        <span class="{% if not email.is_processed %}font-bold text-slate-900{% endif %}">
+                                            {{ email.subject }}
+                                        </span>
+                                        <span class="font-normal text-slate-400 truncate hidden lg:inline"> - {{ email.body_text|truncatechars:60 }}</span>
+                                    </div>
+                                </td>
+
+                                <td class="px-6 py-4 w-32 text-right whitespace-nowrap text-xs">
+                                    <span class="block {% if not email.is_processed %}font-bold text-slate-900{% else %}font-medium text-slate-500{% endif %}">
+                                        {{ email.received_at|date:"d M" }}
+                                    </span>
+                                    <span class="block text-[10px] text-slate-400">{{ email.received_at|date:"H:i" }}</span>
+                                </td>
+
+                                <td class="pr-6 py-4 w-16 text-right">
+                                    <form method="post" class="opacity-0 group-hover:opacity-100 transition-opacity flex justify-end gap-2" onclick="event.stopPropagation();">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="email_id" value="{{ email.id }}">
+                                        {% if email.is_archived %}
+                                            <input type="hidden" name="action" value="unarchive">
+                                            <button type="submit" title="Désarchiver" class="p-1.5 rounded-full hover:bg-blue-100 text-slate-400 hover:text-blue-600 transition-all">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                            </button>
+                                        {% else %}
+                                            <input type="hidden" name="action" value="archive">
+                                            <button type="submit" title="Archiver" class="p-1.5 rounded-full hover:bg-green-100 text-slate-400 hover:text-green-600 transition-all">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-24 text-center">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <div class="bg-slate-200 p-4 rounded-full mb-4">
+                                            <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                                        </div>
+                                        <h3 class="text-lg font-medium text-slate-900">Aucun message</h3>
+                                        <p class="text-slate-500 mt-1">Tout est à jour.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function inboxData() {
+        return {
+            selected: [],
+            toggleAll() {
+                if (this.selected.length === {{ emails|length }}) {
+                    this.selected = [];
+                } else {
+                    this.selected = [
+                        {% for email in emails %}'{{ email.id }}',{% endfor %}
+                    ];
+                }
+            },
+            submitBulk(action) {
+                if (confirm('Confirmer cette action sur ' + this.selected.length + ' élément(s) ?')) {
+                    document.getElementById('bulkActionInput').value = action;
+                    document.getElementById('bulkForm').submit();
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

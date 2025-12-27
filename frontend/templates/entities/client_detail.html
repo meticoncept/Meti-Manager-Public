@@ -1,0 +1,684 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if client.nom_complet %}
+        {{ client.nom_complet }}
+    {% else %}
+        {{ client.denomination }}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6" 
+     x-data="{ tab: new URLSearchParams(window.location.search).get('tab') || 'onboarding' }"> 
+    
+    <div class="bg-white shadow rounded-lg p-6 border-l-4 {% if type_client == 'PM' %}border-indigo-500{% else %}border-blue-500{% endif %}">
+        <div class="md:flex md:items-center md:justify-between">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    {% if type_client == 'PM' %}
+                        🏢 {{ client.denomination }}
+                    {% else %}
+                        👤 {{ client.nom_complet }}
+                    {% endif %}
+                </h2>
+                <div class="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:mt-0 sm:space-x-6">
+                    <div class="mt-2 flex items-center text-sm text-gray-500">
+                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        {{ client.email|default:"Pas d'email" }}
+                    </div>
+                    <div class="mt-2 flex items-center text-sm text-gray-500">
+                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        </svg>
+                        {{ client.ville }}
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
+                <a href="{% url 'edit_client' client.id %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+                    <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Modifier
+                </a> 
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                    Actif
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-b border-gray-200">
+        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+            <button @click="tab = 'onboarding'" :class="{ 'border-indigo-500 text-indigo-600': tab === 'onboarding', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': tab !== 'onboarding' }" class="group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm focus:outline-none">
+                <svg class="-ml-0.5 mr-2 h-5 w-5" :class="{ 'text-indigo-500': tab === 'onboarding', 'text-gray-400': tab !== 'onboarding' }" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                🚀 Mise en route
+                {% if progress_percent < 100 %}<span class="ml-2 bg-indigo-100 text-indigo-600 py-0.5 px-2 rounded-full text-xs hidden md:inline-block">{{ progress_percent }}%</span>{% endif %}
+            </button>
+            <button @click="tab = 'dashboard'" :class="{ 'border-blue-500 text-blue-600': tab === 'dashboard', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': tab !== 'dashboard' }" class="group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm focus:outline-none">
+                <svg class="-ml-0.5 mr-2 h-5 w-5" :class="{ 'text-blue-500': tab === 'dashboard', 'text-gray-400': tab !== 'dashboard' }" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                Vue d'ensemble
+            </button>
+            <button @click="tab = 'documents'" :class="{ 'border-blue-500 text-blue-600': tab === 'documents', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': tab !== 'documents' }" class="group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm focus:outline-none">
+                <svg class="-ml-0.5 mr-2 h-5 w-5" :class="{ 'text-blue-500': tab === 'documents', 'text-gray-400': tab !== 'documents' }" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Documents
+            </button>
+            <button @click="tab = 'fiscal'" :class="{ 'border-blue-500 text-blue-600': tab === 'fiscal', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': tab !== 'fiscal' }" class="group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm focus:outline-none">
+                <svg class="-ml-0.5 mr-2 h-5 w-5" :class="{ 'text-blue-500': tab === 'fiscal', 'text-gray-400': tab !== 'fiscal' }" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Fiscalité
+            </button>
+            <button @click="tab = 'communications'" :class="{ 'border-purple-500 text-purple-600': tab === 'communications', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': tab !== 'communications' }" class="group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm focus:outline-none">
+                <svg class="-ml-0.5 mr-2 h-5 w-5" :class="{ 'text-purple-500': tab === 'communications', 'text-gray-400': tab !== 'communications' }" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                Communications
+                {% if client_emails %}<span class="ml-2 bg-purple-100 text-purple-600 py-0.5 px-2 rounded-full text-xs hidden md:inline-block">{{ client_emails.count }}</span>{% endif %}
+            </button>
+        </nav>
+    </div>
+
+    <div class="space-y-6"> 
+
+        <div x-show="tab === 'onboarding'">
+             <div class="bg-white shadow rounded-lg p-6 border-t-4 border-indigo-600">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 flex items-center">🚀 Checklist de Mise en Route</h3>
+                        <p class="text-sm text-gray-500 mt-1">Suivez les étapes obligatoires pour valider l'entrée du dossier.</p>
+                    </div>
+                    {% if onboarding_tasks %}
+                        <div class="flex items-center space-x-3 mt-4 md:mt-0 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
+                            <span class="text-sm font-medium text-gray-600">{{ completed_tasks_count }}/{{ total_tasks_count }}</span>
+                            <div class="w-32 bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: {{ progress_percent }}%"></div>
+                            </div>
+                            <span class="text-sm font-bold text-indigo-600">{{ progress_percent }}%</span>
+                        </div>
+                    {% endif %}
+                </div>
+            
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {% for task in onboarding_tasks %}
+                    <a href="{% url 'toggle_task' task.id %}" class="group flex items-center p-3 rounded-md border transition-all duration-200 cursor-pointer {% if task.is_done %}bg-green-50 border-green-200 shadow-sm{% else %}bg-white border-gray-200 hover:bg-gray-50 hover:border-indigo-300{% endif %}">
+                        <div class="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded border transition-colors {% if task.is_done %}bg-green-500 border-green-500 text-white{% else %}bg-white border-gray-300 text-transparent group-hover:border-indigo-400{% endif %}">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                        </div>
+                        <span class="ml-3 text-sm font-medium select-none {% if task.is_done %}text-green-800 line-through decoration-green-800/30{% else %}text-gray-700{% endif %}">{{ task.name }}</span>
+                    </a>
+                    {% empty %}
+                    <div class="col-span-3 text-center py-12 bg-gray-50 rounded border border-dashed border-gray-300">
+                        <p class="text-sm text-gray-500 italic mt-2">Pas de suivi activé pour ce dossier existant.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'dashboard'" style="display: none;">
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4 flex items-center">🆔 Signalétique</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Identification</h4>
+                        <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                            <div class="sm:col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">{% if type_client == 'PM' %}Numéro Entreprise (BCE){% else %}Registre National (NN){% endif %}</dt>
+                                <dd class="mt-1 text-sm text-gray-900 font-mono">{% if type_client == 'PM' %}{{ client.numero_entreprise }}{% else %}{{ client.registre_national }}{% endif %}</dd>
+                            </div>
+                            <div class="sm:col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">Adresse</dt>
+                                <dd class="mt-1 text-sm text-gray-900">{{ client.rue }}, {{ client.code_postal }} {{ client.ville }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Détails Juridiques</h4>
+                        <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                            {% if type_client == 'PM' %}
+                            <div class="sm:col-span-1"><dt class="text-sm font-medium text-gray-500">Forme Juridique</dt><dd class="mt-1 text-sm text-gray-900">{{ client.get_forme_juridique_display }}</dd></div>
+                            <div class="sm:col-span-1"><dt class="text-sm font-medium text-gray-500">Régime TVA</dt><dd class="mt-1 text-sm text-gray-900">{{ client.get_regime_tva_display }}</dd></div>
+                            {% else %}
+                            <div class="sm:col-span-1"><dt class="text-sm font-medium text-gray-500">État Civil</dt><dd class="mt-1 text-sm text-gray-900">{{ client.get_etat_civil_display }}</dd></div>
+                            <div class="sm:col-span-1"><dt class="text-sm font-medium text-gray-500">Date Naissance</dt><dd class="mt-1 text-sm text-gray-900">{{ client.date_naissance|date:"d/m/Y" }}</dd></div>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-2 bg-white shadow rounded-lg overflow-hidden flex flex-col h-full border-t-4 {% if mandataires_actifs %}border-green-500{% else %}border-red-500{% endif %}">
+                    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                        <h3 class="text-lg font-medium leading-6 text-gray-900">👥 Gouvernance (Mandataires)</h3>
+                        <a href="{% url 'add_mandataire' client.id %}?tab=dashboard" class="text-xs text-indigo-600 hover:text-indigo-900 font-bold bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 transition">+ Ajouter</a>
+                    </div>
+
+                    {% if mandataires_actifs %}
+                    <div class="border-b border-gray-100">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-white">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fonction</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Depuis</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for m in mandataires_actifs %}
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        {{ m.prenom }} {{ m.nom }} 
+                                        {% if m.is_signataire %}
+                                            <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-green-100 text-green-800 border border-green-200">Signataire</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ m.get_fonction_display }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ m.date_debut|date:"d/m/Y"|default:"-" }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="{% url 'edit_mandataire' m.id %}?tab=dashboard" class="text-indigo-600 hover:text-indigo-900 mr-3" title="Modifier / Clôturer">✏️</a>
+                                        <form action="{% url 'delete_mandataire' m.id %}?tab=dashboard" method="POST" class="inline" onsubmit="return confirm('Supprimer ce mandataire ?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-red-400 hover:text-red-600" title="Supprimer">🗑️</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="p-6 text-center text-gray-500 italic text-sm bg-red-50">⚠️ Aucun mandataire actif. Veuillez en ajouter un.</div>
+                    {% endif %}
+
+                    {% if mandataires_historique %}
+                    <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 mt-auto">
+                        <h4 class="text-xs font-bold text-gray-500 uppercase">⏳ Historique / Anciens Mandats</h4>
+                    </div>
+                    <table class="min-w-full divide-y divide-gray-200 bg-gray-50 opacity-75">
+                        <tbody class="divide-y divide-gray-200">
+                            {% for m in mandataires_historique %}
+                            <tr>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500 italic">
+                                    {{ m.prenom }} {{ m.nom }}
+                                </td>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500 italic">{{ m.get_fonction_display }}</td>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500 italic">
+                                    Fin le {{ m.date_fin|date:"d/m/Y" }}
+                                </td>
+                                <td class="px-6 py-3 whitespace-nowrap text-right text-sm font-medium">
+                                    <a href="{% url 'edit_mandataire' m.id %}?tab=dashboard" class="text-gray-400 hover:text-indigo-600" title="Modifier">✏️</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white shadow rounded-lg overflow-hidden border-t-4 {% if risk_assessment.risk_level == 'HIGH' %}border-red-500{% elif risk_assessment.risk_level == 'MEDIUM' %}border-orange-400{% else %}border-green-500{% endif %}">
+                        
+                        <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                            <h3 class="text-sm font-bold text-gray-700 uppercase">🛡️ Risque AML</h3>
+                            {% if risk_assessment %}
+                                <span class="px-2 py-1 rounded text-xs font-bold {% if risk_assessment.risk_level == 'HIGH' %}bg-red-100 text-red-800{% elif risk_assessment.risk_level == 'MEDIUM' %}bg-orange-100 text-orange-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ risk_assessment.get_risk_level_display }}
+                                </span>
+                            {% else %}
+                                <span class="px-2 py-1 rounded text-xs bg-gray-200 text-gray-600">Non évalué</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-4">
+                            {% if risk_assessment %}
+                                <div class="mb-4 pb-3 border-b border-gray-100 flex justify-between text-xs">
+                                    <div>
+                                        <span class="block text-gray-400">Dernière analyse</span>
+                                        <span class="font-medium text-gray-800">{{ risk_assessment.last_review_date|date:"d/m/Y" }}</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="block text-gray-400">Prochaine révision</span>
+                                        <span class="font-bold {% if risk_assessment.risk_level == 'HIGH' %}text-red-600{% else %}text-gray-800{% endif %}">
+                                            {{ risk_assessment.next_review_date|date:"d/m/Y" }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <ul class="text-xs space-y-2 mb-4">
+                                    <li class="flex justify-between items-center">
+                                        <span class="text-gray-600">Identité vérifiée :</span> 
+                                        <span>{% if risk_assessment.is_identity_verified %}✅ Oui{% else %}❌ Non{% endif %}</span>
+                                    </li>
+                                    <li class="flex justify-between items-center">
+                                        <span class="text-gray-600">Rencontre physique :</span> 
+                                        <span>{% if risk_assessment.has_met_physically %}✅ Oui{% else %}⚠️ Non{% endif %}</span>
+                                    </li>
+                                    {% if risk_assessment.is_ppe %}
+                                    <li class="flex justify-between items-center text-red-600 font-bold bg-red-50 px-2 py-1 rounded">
+                                        <span>⚠️ PPE Détectée</span>
+                                        <span>OUI</span>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                                
+                                <a href="{% url 'edit_risk' client.id %}?tab=dashboard" class="block w-full text-center text-xs border border-gray-300 rounded py-2 hover:bg-gray-50 transition">
+                                    Mettre à jour l'analyse
+                                </a>
+
+                                <a href="{% url 'generate_kyc_pdf' client.id %}" class="mt-2 block w-full text-center text-xs bg-gray-100 text-gray-700 border border-gray-300 rounded py-2 hover:bg-gray-200 transition font-bold">
+                                    📄 Générer Fiche Identification (PDF)
+                                </a>
+
+                            {% else %}
+                                <div class="text-center py-2">
+                                    <p class="text-xs text-gray-400 mb-3">Aucune analyse LAB effectuée.</p>
+                                    <a href="{% url 'edit_risk' client.id %}?tab=dashboard" class="block w-full text-center bg-indigo-600 text-white rounded py-2 text-xs font-medium hover:bg-indigo-700 shadow-sm transition">
+                                        🚀 Démarrer Analyse
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="bg-white shadow rounded-lg overflow-hidden border-b-4 {% if total_parts == 100 %}border-green-500{% elif total_parts > 100 %}border-red-500{% else %}border-orange-400{% endif %}">
+                        <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                            <h3 class="text-sm font-bold text-gray-700 uppercase">💰 UBO / Bénéficiaires</h3>
+                            {% with total_parts=client.ubos.all|length %}
+                            <a href="{% url 'add_ubo' client.id %}?tab=dashboard" class="text-xs text-indigo-600 hover:text-indigo-900 font-bold bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 transition">+ Déclarer</a>
+                            {% endwith %}
+                        </div>
+                        
+                        {% if ubos %}
+                        <ul class="divide-y divide-gray-200">
+                            {% for ubo in ubos %}
+                            <li class="px-4 py-3 flex justify-between items-center text-sm group hover:bg-gray-50 transition">
+                                
+                                <div class="flex flex-col">
+                                    <span class="text-gray-900 font-medium flex items-center">
+                                        {% if ubo.type_beneficiaire == 'PM' %}
+                                            🏢 {{ ubo.denomination }}
+                                        {% else %}
+                                            👤 {{ ubo.prenom }} {{ ubo.nom }}
+                                        {% endif %}
+                                    </span>
+                                    
+                                    {% if ubo.type_beneficiaire == 'PM' %}
+                                        <span class="text-xs text-gray-500">BE: {{ ubo.numero_entreprise }} (Actionnaire)</span>
+                                    {% else %}
+                                        {% if ubo.is_beneficiary %}
+                                            <span class="text-xs text-green-600 font-bold">✅ Bénéficiaire Effectif</span>
+                                        {% else %}
+                                            <span class="text-xs text-gray-400">Actionnaire simple</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex items-center space-x-4">
+                                    <span class="font-bold text-base {% if ubo.pourcentage_parts > 25 %}text-indigo-700{% else %}text-gray-500{% endif %}">
+                                        {{ ubo.pourcentage_parts }}%
+                                    </span>
+
+                                    <div class="flex items-center space-x-2">
+                                        <a href="{% url 'edit_ubo' ubo.id %}?tab=dashboard" class="text-gray-400 hover:text-indigo-600 p-1" title="Modifier">
+                                            ✏️
+                                        </a>
+                                        <form action="{% url 'delete_ubo' ubo.id %}?tab=dashboard" method="POST" onsubmit="return confirm('Supprimer cet actionnaire ?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-gray-400 hover:text-red-600 p-1" title="Supprimer">
+                                                🗑️
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="px-4 py-2 bg-gray-50 border-t border-gray-200 flex justify-between text-xs font-bold text-gray-500">
+                            <span>TOTAL DÉCLARÉ</span>
+                            <span class="{% if total_parts == 100 %}text-green-600{% elif total_parts > 100 %}text-red-600{% else %}text-orange-500{% endif %}">
+                                {{ total_parts|default:"0" }}%
+                                
+                                {% if total_parts == 100 %}
+                                    (Vérifié)
+                                {% elif total_parts > 100 %}
+                                    (Erreur !)
+                                {% else %}
+                                    (Incomplet)
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% else %}
+                            <div class="p-4 text-center text-xs text-gray-500 italic">Pas encore de bénéficiaires déclarés.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'documents'" style="display: none;" class="bg-white shadow rounded-lg p-6">
+            <div class="mb-6 flex justify-between items-center">
+                <h3 class="text-lg font-medium leading-6 text-gray-900">Coffre-fort Numérique</h3>
+                <a href="{% url 'upload_document' client.id %}?tab=documents" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                    <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                    Déposer un document
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <div class="bg-blue-50 rounded-lg border border-blue-100 overflow-hidden">
+                    <div class="bg-blue-100 px-4 py-3 border-b border-blue-200 flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-blue-800 uppercase tracking-wider">MyMinfin / État</h4>
+                        <span class="text-xs bg-white text-blue-800 px-2 py-1 rounded-full">{{ docs_admin|length }}</span>
+                    </div>
+                    <div class="p-4 space-y-3 min-h-[150px]">
+                        {% for doc in docs_admin %}
+                            <a href="{{ doc.fichier.url }}" target="_blank" class="block bg-white p-3 rounded shadow-sm hover:shadow-md transition border border-blue-100 flex items-center">
+                                <svg class="h-6 w-6 text-blue-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                <span class="text-sm text-gray-700 truncate">{{ doc.nom }}</span>
+                            </a>
+                        {% empty %}
+                            <p class="text-xs text-blue-400 italic text-center py-4">Aucun document officiel</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="bg-gray-100 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Comptabilité</h4>
+                        <span class="text-xs bg-white text-gray-700 px-2 py-1 rounded-full">{{ docs_compta|length }}</span>
+                    </div>
+                    <div class="p-4 space-y-3 min-h-[150px]">
+                        {% for doc in docs_compta %}
+                            <a href="{{ doc.fichier.url }}" target="_blank" class="block bg-white p-3 rounded shadow-sm hover:shadow-md transition border border-gray-200 flex items-center">
+                                <svg class="h-6 w-6 text-gray-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                                <span class="text-sm text-gray-700 truncate">{{ doc.nom }}</span>
+                            </a>
+                        {% empty %}
+                            <p class="text-xs text-gray-400 italic text-center py-4">Aucune pièce comptable</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="bg-orange-50 rounded-lg border border-orange-100 overflow-hidden">
+                    <div class="bg-orange-100 px-4 py-3 border-b border-orange-200 flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-orange-800 uppercase tracking-wider">Contrats & LDM</h4>
+                        {% with ldm_count=client.lettres_mission.count|default:0 doc_count=docs_legal|length|default:0 %}
+                        <span class="text-xs bg-white text-orange-800 px-2 py-1 rounded-full">
+                            {{ ldm_count|add:doc_count }}
+                        </span>
+                        {% endwith %}
+                    </div>
+                    
+                    <div class="px-4 py-2 bg-orange-50 border-b border-orange-100 text-center">
+                        <a href="{% url 'generate_ldm' client.id %}" class="inline-flex items-center text-xs font-medium text-orange-700 hover:text-orange-900 underline transition">
+                            ⚡ Générer Lettre de Mission
+                        </a>
+                    </div>
+                    
+                    <div class="p-4 space-y-3 min-h-[150px]">
+
+                        {% for ldm in client.lettres_mission.all %}
+                            <div class="block bg-white p-3 rounded shadow-sm border border-orange-200 flex flex-col relative group">
+                                
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center overflow-hidden">
+                                        <span class="text-xl mr-2">📄</span>
+                                        <div class="flex flex-col">
+                                            <span class="text-sm font-bold text-gray-800 truncate" title="Lettre de Mission">
+                                                LDM - {% if type_client == 'PM' %}{{ client.denomination }}{% else %}{{ client.nom_complet }}{% endif %}
+                                            </span>
+                                            <span class="text-[10px] text-gray-500">
+                                                Générée le {{ ldm.created_at|date:"d/m/Y à H:i" }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <form action="{% url 'delete_ldm' ldm.id %}?tab=documents" method="POST" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cette Lettre de Mission ?\n(Irréversible)');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Supprimer la LDM">
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="mt-2 flex items-center space-x-3 text-sm">
+                                    {% if ldm.fichier %}
+                                    <a href="{{ ldm.fichier.url }}" target="_blank" class="flex items-center text-indigo-600 hover:text-indigo-900 font-medium transition-colors">
+                                        <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        Voir PDF
+                                    </a>
+                                    {% endif %}
+
+                                    {% if ldm.status == 'SIGNED' %}
+                                        <a href="{% url 'download_proof' ldm.signing_token %}" class="flex items-center text-gray-500 hover:text-gray-800 transition-colors" title="Télécharger le certificat technique">
+                                            <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                            Preuve .txt
+                                        </a>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                                            <svg class="h-3 w-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                            Signé le {{ ldm.signed_at|date:"d/m/Y" }}
+                                        </span>
+                                    {% elif ldm.status == 'SENT' %}
+                                        {% if ldm.is_expired %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200 animate-pulse">⚠️ Expiré</span>
+                                            <a href="{% url 'send_ldm_email' ldm.id %}" onclick="return confirm('Générer un nouveau lien ?');" class="inline-flex items-center px-2 py-0.5 border border-transparent text-xs font-medium rounded text-white bg-red-600 hover:bg-red-700 ml-2 shadow-sm">↻ Relancer</a>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">⏳ En attente</span>
+                                            <a href="{% url 'send_ldm_email' ldm.id %}" onclick="return confirm('Renvoyer le mail ?');" class="text-xs text-indigo-600 hover:underline ml-1">(Rappel)</a>
+                                        {% endif %}
+                                    {% else %}
+                                        <a href="{% url 'send_ldm_email' ldm.id %}" onclick="return confirm('Envoyer la LDM au client ?');" class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none transition">✉️ Envoyer</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                        {% for doc in docs_legal %}
+                            <a href="{{ doc.fichier.url }}" target="_blank" class="block bg-white p-3 rounded shadow-sm hover:shadow-md transition border border-orange-100 flex items-center">
+                                <svg class="h-6 w-6 text-orange-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2V-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                                <span class="text-sm text-gray-700 truncate">{{ doc.nom }}</span>
+                            </a>
+                        {% endfor %}
+
+                        {% if not client.lettres_mission.all and not docs_legal %}
+                            <div class="text-center py-6">
+                                <p class="text-xs text-orange-400 italic">Dossier juridique vide</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div x-show="tab === 'fiscal'" style="display: none;" class="space-y-6">
+    
+            <div class="bg-white shadow rounded-lg overflow-hidden border-t-4 border-indigo-600">
+                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">Exercice Fiscal {{ current_year }}</h3>
+                        <p class="text-sm text-gray-500">
+                            {% if type_client == 'PM' %}Impôt des Sociétés (ISOC){% else %}Impôt des Personnes Physiques (IPP){% endif %}
+                        </p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {% if fiscal_year.status == 'OPEN' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ fiscal_year.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="p-6">
+                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Versements Anticipés (Pour éviter la majoration)</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="border rounded-lg p-4 flex flex-col items-center text-center {% if fiscal_year.va1_paye %}bg-green-50 border-green-200{% else %}bg-white border-gray-200{% endif %}">
+                            <span class="text-xs font-semibold text-gray-500 mb-1">VA 1 - 10 AVRIL</span>
+                            {% if fiscal_year.va1_paye %}
+                                <span class="text-xl font-bold text-green-700">Payé</span>
+                                <span class="text-xs text-green-600">{{ fiscal_year.va1_montant }} €</span>
+                            {% else %}
+                                <span class="text-xl font-bold text-gray-400">--</span>
+                                <span class="text-xs text-red-500 font-medium">À surveiller</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="border rounded-lg p-4 flex flex-col items-center text-center {% if fiscal_year.va2_paye %}bg-green-50 border-green-200{% else %}bg-white border-gray-200{% endif %}">
+                            <span class="text-xs font-semibold text-gray-500 mb-1">VA 2 - 10 JUILLET</span>
+                            {% if fiscal_year.va2_paye %}
+                                <span class="text-xl font-bold text-green-700">Payé</span>
+                                <span class="text-xs text-green-600">{{ fiscal_year.va2_montant }} €</span>
+                            {% else %}
+                                <span class="text-xl font-bold text-gray-400">--</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="border rounded-lg p-4 flex flex-col items-center text-center {% if fiscal_year.va3_paye %}bg-green-50 border-green-200{% else %}bg-white border-gray-200{% endif %}">
+                            <span class="text-xs font-semibold text-gray-500 mb-1">VA 3 - 10 OCTOBRE</span>
+                            {% if fiscal_year.va3_paye %}
+                                <span class="text-xl font-bold text-green-700">Payé</span>
+                                <span class="text-xs text-green-600">{{ fiscal_year.va3_montant }} €</span>
+                            {% else %}
+                                <span class="text-xl font-bold text-gray-400">--</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="border rounded-lg p-4 flex flex-col items-center text-center {% if fiscal_year.va4_paye %}bg-green-50 border-green-200{% else %}bg-white border-gray-200{% endif %}">
+                            <span class="text-xs font-semibold text-gray-500 mb-1">VA 4 - 20 DÉCEMBRE</span>
+                            {% if fiscal_year.va4_paye %}
+                                <span class="text-xl font-bold text-green-700">Payé</span>
+                                <span class="text-xs text-green-600">{{ fiscal_year.va4_montant }} €</span>
+                            {% else %}
+                                <span class="text-xl font-bold text-gray-400">--</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                        <a href="/admin/fiscal/fiscalyear/{{ fiscal_year.id }}/change/" target="_blank" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                            ✏️ Modifier les versements
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg overflow-hidden border-t-4 border-blue-500">
+                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-900">Déclarations TVA {{ current_year }}</h3>
+                </div>
+                
+                {% if vat_periods %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Période</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Échéance</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Solde (Case 71)</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for vat in vat_periods %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                                    {{ vat.get_periode_display }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm {% if vat.is_late %}text-red-600 font-bold{% else %}text-gray-500{% endif %}">
+                                    {{ vat.deadline|date:"d/m/Y" }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    {% if vat.status == 'SENT' %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">✅ Déposée</span>
+                                    {% elif vat.status == 'LATE' %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">🔥 En retard</span>
+                                    {% elif vat.status == 'PROCESSED' %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">🟣 Encodée</span>
+                                    {% else %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">⚪ À faire</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-mono font-medium {% if vat.solde > 0 %}text-red-600{% elif vat.solde < 0 %}text-green-600{% else %}text-gray-400{% endif %}">
+                                    {{ vat.solde|floatformat:2 }} €
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <a href="/admin/fiscal/vatperiod/{{ vat.id }}/change/" target="_blank" class="text-indigo-600 hover:text-indigo-900">Gérer</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="p-6 text-center text-gray-500 italic">
+                        Ce client n'est pas assujetti à la TVA ou le régime n'est pas configuré.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div x-show="tab === 'communications'" style="display: none;" class="space-y-6">
+    <div class="bg-white shadow rounded-lg overflow-hidden border-t-4 border-purple-600">
+        <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-gray-900">Historique des Échanges</h3>
+            <span class="text-xs text-gray-500">Synchronisé avec Meti-Inbox</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sujet</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expéditeur</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for email in client_emails %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ email.received_at|date:"d/m/Y H:i" }}
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                            {{ email.subject|truncatechars:60 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ email.sender_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if email.is_archived %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Traité</span>
+                            {% elif email.is_processed %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Lu</span>
+                            {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Nouveau</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <a href="{% url 'inbox:email_detail' email.id %}" class="text-indigo-600 hover:text-indigo-900">Voir le mail →</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">
+                            Aucun email enregistré pour ce client.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

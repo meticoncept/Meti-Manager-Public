@@ -1,0 +1,65 @@
+meti_manager/
+├── manage.py                   # Point d'entrée Django
+├── meti_manager/               # Configuration centrale (Le Cœur)
+│   ├── settings.py             # Sécurité, DB, Configuration Cloud/Local
+│   ├── urls.py                 # Routage global (Admin, Apps, API)
+│   └── wsgi.py
+├── apps/                       # LOGIQUE MÉTIER (BACKEND)
+│   ├── core/                   # Authentification, Rôles, Multi-tenancy
+│   │   ├── models/             # fiduciary.py, users.py
+│   │   ├── services/           # auth_service.py, tenant_manager.py
+│   │   └── views.py
+│   ├── entities/               # Clients, Unités d'Étab., eID, BCE
+│   │   ├── models/             # person_phys.py, person_moral.py, units.py
+│   │   ├── services/           # bce_connector.py, eid_processor.py
+│   │   └── views.py
+│   ├── aml/                    # Compliance, Risque, UBO, Sanctions
+│   │   ├── models_aml.py
+│   │   └── services_risk.py
+│   ├── fiscal/                 # LDM, Dividendes, Ratios CSA, Paie
+│   │   ├── ldm_engine.py       # Générateur LDM sécurisé
+│   │   ├── payroll_engine.py   # Calculateur de paies dirigeants
+│   │   └── tax_calculator.py   # Pr.P, Pr.M, Ratios
+│   ├── legal/                  # Moniteur Belge (1 & 2), PV d'AG
+│   │   ├── moniteur_gen.py     # PDF Formulaires I & II
+│   │   └── pv_templates.py
+│   └── automation/             # Agents IA, CSAM, Mailing
+│       ├── ai_agents.py        # Sentinel & Fiscal Analyst
+│       ├── bridge_csam.py      # Connecteur MyMinfin / Intervat
+│       └── smart_mailer.py     # Envois auto, Tokens, QR Codes
+├── security/                   # PROTECTION & SIGNATURE
+│   ├── pdf_factory.py          # Verrouillage & Hashing SHA-256
+│   ├── signature_engine.py     # Logique Token/eID/Itsme
+│   └── encryption.py           # Chiffrement AES-256 des données
+├── frontend/                   # VISUEL & EXPÉRIENCE UTILISATEUR
+│   ├── static/                 # Fichiers statiques
+│   │   ├── css/
+│   │   │   └── tailwind.css    # Design system professionnel
+│   │   ├── js/
+│   │   │   ├── components/     # eid_reader.js, signature_pad.js
+│   │   │   ├── dashboard/      # charts_logic.js, alerts.js
+│   │   │   └── main.js
+│   │   └── assets/             # Logos, Icon set métier (Lucide)
+│   └── templates/              # Structure HTML (Django Templates)
+│       ├── layout/             # Squelettes réutilisables
+│       │   ├── base.html       # Frame principale
+│       │   ├── sidebar.html    # Menu latéral intelligent
+│       │   └── navbar.html     # Barre de recherche & Profil
+│       ├── components/         # Éléments UI atomiques
+│       │   ├── cards/          # client_card.html, alert_card.html
+│       │   ├── modals/         # signature_modal.html, add_unit.html
+│       │   └── badges/         # status_indicator.html
+│       ├── dashboard/          # Cockpit Expert & Admin
+│       ├── entities/           # Fiches PP/PM (Vues détaillées)
+│       ├── documents/          # EXPLORATEUR DE DOCUMENTS SÉPARÉ
+│       │   ├── myminfin.html   # Archive Administration (Auto)
+│       │   ├── accounting.html # Factures & Pièces (Opérationnel)
+│       │   └── permanent.html  # LDM, Statuts, AML (Légal)
+│       └── fiscal/             # Rémunérations, Dividendes, LDM
+├── media/                      # ARCHIVAGE SÉCURISÉ (PDF/SCANS)
+│   ├── vault/                  # Documents chiffrés au repos
+│   └── temporary/              # Zone de transit pour OCR
+├── scripts/                    # BOTS & AUTOMATES (Cron jobs)
+│   ├── night_sync_bce.py       # Mise à jour auto des données BCE
+│   └── aml_watchdog.py         # Scan quotidien des sanctions
+└── requirements.txt            # Librairies (Django, ReportLab, OpenAI, etc.)

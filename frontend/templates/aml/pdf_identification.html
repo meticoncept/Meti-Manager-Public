@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Helvetica, sans-serif; font-size: 12px; color: #333; }
+        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .title { font-size: 18px; font-weight: bold; margin-bottom: 5px; color: #1e3a8a; }
+        .subtitle { font-size: 10px; color: #666; }
+        
+        .section { margin-bottom: 20px; }
+        .section-title { background-color: #f3f4f6; padding: 5px; font-weight: bold; font-size: 13px; border-left: 4px solid #1e3a8a; margin-bottom: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th { text-align: left; color: #666; font-size: 10px; padding: 4px; border-bottom: 1px solid #ddd; }
+        td { padding: 4px; border-bottom: 1px solid #eee; }
+        
+        .box { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; }
+        .signature-box { height: 100px; border: 1px solid #333; margin-top: 10px; }
+        
+        .warning { color: #b91c1c; font-size: 10px; font-style: italic; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title">FICHE D'IDENTIFICATION CLIENT</div>
+        <div class="subtitle">Loi du 18 septembre 2017 relative à la prévention du blanchiment de capitaux (LAB/AML)</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">1. CLIENT IDENTIFIÉ</div>
+        <table>
+            <tr>
+                <th width="30%">Nom / Dénomination :</th>
+                <td><strong>{{ client.denomination|default:client.nom_complet }}</strong></td>
+            </tr>
+            <tr>
+                <th>Numéro Identification :</th>
+                <td>
+                    {% if client.denomination %}
+                        BE {{ client.numero_entreprise }}
+                    {% else %}
+                        RN : {{ client.registre_national }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Adresse :</th>
+                <td>{{ client.rue }} {{ client.numero }}, {{ client.code_postal }} {{ client.ville }}</td>
+            </tr>
+            <tr>
+                <th>Forme Juridique :</th>
+                <td>{{ client.forme_juridique|default:"Personne Physique" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    {% if mandataires %}
+    <div class="section">
+        <div class="section-title">2. REPRÉSENTANTS LÉGAUX (Mandataires)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom & Prénom</th>
+                    <th>Fonction</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mand in mandataires %}
+                <tr>
+                    <td>{{ mand.prenom }} {{ mand.nom }}</td>
+                    <td>{{ mand.fonction }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="section">
+        <div class="section-title">3. BÉNÉFICIAIRES EFFECTIFS (UBO)</div>
+        <p style="font-size: 10px; color: #666; margin-bottom: 5px;">Personnes physiques possédant plus de 25% des parts ou contrôlant l'entité.</p>
+        {% if ubos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom & Prénom</th>
+                    <th>Registre National</th>
+                    <th>% Détention</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ubo in ubos %}
+                <tr>
+                    <td>{{ ubo.prenom }} {{ ubo.nom }}</td>
+                    <td>{{ ubo.registre_national|default:"-" }}</td>
+                    <td>{{ ubo.pourcentage_parts }} %</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p><i>Aucun bénéficiaire spécifique déclaré (ou Personne Physique).</i></p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title">4. DÉCLARATION SUR L'HONNEUR (PPE)</div>
+        <div class="box">
+            Le client déclare-t-il (ou un de ses bénéficiaires) exercer ou avoir exercé une fonction publique importante (Ministre, Parlementaire, Ambassadeur...) ?
+            <br><br>
+            <strong>RÉPONSE : </strong> 
+            {% if assessment.is_ppe %}
+                <span style="color: red;">[ X ] OUI (Personne Politiquement Exposée)</span>
+            {% else %}
+                <span>[ X ] NON</span>
+            {% endif %}
+        </div>
+        <div class="warning">
+            Note : Toute fausse déclaration expose le client à la rupture immédiate de la relation d'affaires.
+        </div>
+    </div>
+
+    <br>
+    <div class="section">
+        <div class="section-title">5. CERTIFICATION & SIGNATURE</div>
+        <p>Je soussigné, représentant légal du client, certifie l'exactitude des informations ci-dessus et m'engage à communiquer toute modification dans un délai de 15 jours.</p>
+        
+        <table style="margin-top: 20px;">
+            <tr>
+                <td width="50%">
+                    Fait à : __________________<br><br>
+                    Le : {{ date_generation|date:"d/m/Y" }}
+                </td>
+                <td width="50%">
+                    <strong>Signature du Client</strong><br>
+                    <span style="font-size: 9px;">(Précédé de la mention "Lu et approuvé")</span>
+                    <div class="signature-box"></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div style="position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 8px; color: #999;">
+        Document généré par Meti-Manager le {{ date_generation }} - Usage interne cabinet.
+    </div>
+</body>
+</html>

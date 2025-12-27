@@ -1,0 +1,161 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Modifier Administrateur
+    {% else %}
+        Ajout Administrateur
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900">
+                {% if form.instance.pk %}
+                    ✏️ Modifier le Mandat
+                {% else %}
+                    👤 Nouvel Administrateur
+                {% endif %}
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">
+                {% if form.instance.pk %}
+                    Modification des données pour <strong class="text-indigo-600">{{ title }}</strong>
+                {% else %}
+                    Ajout d'un mandataire via eID pour la société <strong class="text-indigo-600">{{ title }}</strong>
+                {% endif %}
+            </p>
+        </div>
+        <button onclick="history.back()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+            Retour
+        </button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="target_tab" value="{{ target_tab|default:'dashboard' }}">
+
+        <div class="bg-white shadow rounded-xl overflow-hidden border-t-4 border-blue-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800">1. Identité (Lecture eID)</h3>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                
+                <div class="bg-blue-50 border-2 border-dashed border-blue-200 rounded-xl p-6 transition-colors hover:border-blue-400" id="drop-zone-eid">
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                        <div class="shrink-0 relative">
+                            <div class="h-20 w-20 rounded-full overflow-hidden border-4 border-white shadow bg-slate-200 flex items-center justify-center">
+                                {% if form.instance.photo %}
+                                    <img id="eid-photo-preview" src="{{ form.instance.photo.url }}" class="h-full w-full object-cover">
+                                {% else %}
+                                    <img id="eid-photo-preview" src="#" class="h-full w-full object-cover hidden">
+                                    <svg id="photo-placeholder-text" class="h-10 w-10 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    </svg>
+                                {% endif %}
+                            </div>
+                            <div class="hidden">{{ form.photo }}</div>
+                        </div>
+
+                        <div class="flex-1 text-center sm:text-left">
+                            <h4 class="text-sm font-bold text-blue-900 uppercase">Lecture Automatique</h4>
+                            <p class="text-xs text-blue-700 mt-1">
+                                {% if form.instance.pk %}
+                                    Glissez un <strong>nouveau fichier eID</strong> pour mettre à jour les données.
+                                {% else %}
+                                    Glissez le fichier <strong>.eid</strong> ou <strong>.zip</strong> ici pour tout remplir.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        📂 Copie Carte d'Identité (PDF/Scan) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center">
+                        {{ form.copie_carte_identite }}
+                    </div>
+                    {% if form.instance.copie_carte_identite %}
+                        <p class="text-xs text-green-600 mt-1">✅ Document actuel : {{ form.instance.copie_carte_identite.name }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nom</label>
+                        {{ form.nom }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Prénom</label>
+                        {{ form.prenom }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Registre National</label>
+                        {{ form.registre_national }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date Naissance</label>
+                        {{ form.date_naissance }}
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 my-2"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-6 gap-4">
+                    <div class="sm:col-span-6"><label class="block text-xs font-bold uppercase text-slate-500 mb-1">Rue</label>{{ form.rue }}</div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-bold uppercase text-slate-500 mb-1">CP</label>{{ form.code_postal }}</div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-bold uppercase text-slate-500 mb-1">Ville</label>{{ form.ville }}</div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-bold uppercase text-slate-500 mb-1">Pays</label>{{ form.pays }}</div>
+                </div>
+
+                <div class="bg-indigo-50 p-4 rounded border border-indigo-100 grid grid-cols-3 gap-4">
+                    <div><label class="block text-xs text-indigo-800">N° Carte</label>{{ form.carte_identite_numero }}</div>
+                    <div><label class="block text-xs text-indigo-800">Du</label>{{ form.carte_validite_debut }}</div>
+                    <div><label class="block text-xs text-indigo-800">Au</label>{{ form.carte_validite_fin }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow rounded-xl overflow-hidden border-t-4 border-slate-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800">2. Mandat & Signature</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fonction</label>
+                    {{ form.fonction }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Début Mandat</label>
+                    {{ form.date_debut }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fin Mandat</label>
+                    {{ form.date_fin }}
+                    <p class="text-xs text-gray-400 mt-1">Remplir pour clôturer le mandat (archivage).</p>
+                </div>
+                <div class="sm:col-span-2 flex items-center mt-2">
+                    {{ form.is_signataire }}
+                    <label class="ml-2 text-sm text-slate-700 font-bold">Signataire officiel (Lettre de Mission)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <button type="submit" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow hover:bg-indigo-700 transition transform hover:scale-105">
+                💾 {% if form.instance.pk %}Enregistrer les modifications{% else %}Créer le Mandataire{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/eid_reader.js' %}"></script>
+{% endblock %}

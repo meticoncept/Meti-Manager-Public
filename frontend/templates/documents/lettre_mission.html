@@ -1,0 +1,132 @@
+<!DOCTYPE HTML>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Lettre de Mission</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+        }
+        .header {
+            text-align: right;
+            margin-bottom: 40px;
+            color: #555;
+        }
+        .logo {
+            float: left;
+            width: 150px;
+        }
+        .recipient {
+            margin-top: 50px;
+            margin-left: 50%;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #3b82f6;
+        }
+        .title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 40px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+        .content {
+            text-align: justify;
+        }
+        .signature-box {
+            margin-top: 60px;
+            width: 100%;
+        }
+        .col {
+            width: 45%;
+            display: inline-block;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        {% if cabinet.logo %}
+            <strong>{{ cabinet.nom }}</strong><br>
+        {% else %}
+            <strong>{{ cabinet.nom }}</strong><br>
+        {% endif %}
+        {{ cabinet.rue }}<br>
+        {{ cabinet.code_postal }} {{ cabinet.ville }}<br>
+        TVA: {{ cabinet.numero_tva }}<br>
+        {{ cabinet.email }}
+    </div>
+
+    <div class="recipient">
+        <strong>
+            {% if type == 'PM' %}
+                {{ client.denomination }}
+            {% else %}
+                {{ client.nom_complet }}
+            {% endif %}
+        </strong><br>
+        {{ client.rue }}<br>
+        {{ client.code_postal }} {{ client.ville }}<br>
+        {% if type == 'PM' %}BCE: {{ client.numero_entreprise }}{% else %}RN: {{ client.registre_national }}{% endif %}
+    </div>
+
+    <div style="clear: both;"></div>
+
+    <p><strong>Date :</strong> {{ date }}</p>
+
+    <div class="title">LETTRE DE MISSION</div>
+
+    <div class="content">
+        <p>Cher client,</p>
+        
+        <p>Nous vous remercions de la confiance que vous nous témoignez en nous confiant la mission de conseil et d'assistance comptable et fiscale pour votre dossier.</p>
+        
+        <p>La présente lettre de mission a pour objet de définir les conditions et modalités de notre collaboration, conformément aux normes de l'ITAA (Institute for Tax Advisors and Accountants).</p>
+
+        <h3>1. Objet de la mission</h3>
+        <p>Notre cabinet s'engage à effectuer les prestations suivantes :</p>
+        <ul>
+            <li>Tenue de la comptabilité générale;</li>
+            <li>Établissement des déclarations TVA périodiques;</li>
+            <li>Établissement du bilan et du compte de résultats;</li>
+            <li>Défense de vos intérêts fiscaux courants.</li>
+        </ul>
+
+        <h3>2. Honoraires</h3>
+        <p>Nos honoraires sont calculés sur base du temps passé ou selon un forfait convenu, majorés des frais administratifs et de la TVA en vigueur.</p>
+
+        <h3>3. Obligations réciproques</h3>
+        <p>Le client s'engage à fournir toutes les pièces justificatives en temps utile. Le cabinet s'engage à respecter le secret professionnel.</p>
+
+        <p>Cette convention est conclue pour une durée indéterminée.</p>
+    </div>
+
+    <div class="signature-box">
+        <div class="col">
+            <p><strong>Pour le Cabinet</strong><br>{{ cabinet.nom }}</p>
+            <br><br><br>
+            ____________________
+        </div>
+        <div class="col" style="text-align: right;">
+            <p><strong>Pour le Client</strong><br>Lu et approuvé,</p>
+            <br><br><br>
+            ____________________
+        </div>
+    </div>
+
+    <div style="margin-top: 50px; font-size: 10px; text-align: center; color: #999;">
+        Document généré automatiquement par Meti-Manager le {{ date }}.
+    </div>
+
+</body>
+</html>

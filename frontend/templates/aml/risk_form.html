@@ -1,0 +1,152 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    
+    <div class="md:flex md:items-center md:justify-between mb-8">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                🛡️ Analyse de Risque AML
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Dossier : <span class="font-semibold text-gray-900">{{ client.denomination|default:client.nom_complet }}</span>
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+            <a href="{% url 'client_detail' client.id %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+                Annuler
+            </a>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">Identification</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Vérification de l'identité du client et des bénéficiaires.
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2 space-y-4">
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_identity_verified }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="{{ form.is_identity_verified.id_for_label }}" class="font-medium text-gray-700">Identité formellement vérifiée</label>
+                            <p class="text-gray-500">Copie Carte d'identité / Extrait BCE / Registre UBO à jour.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.has_met_physically }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="{{ form.has_met_physically.id_for_label }}" class="font-medium text-gray-700">Rencontre Physique (Face-à-face)</label>
+                            <p class="text-gray-500">Avez-vous rencontré le client physiquement ? (Si non, vigilance accrue).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6 border-l-4 border-orange-400">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">Facteurs de Risque</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Critères déterminants pour le calcul du niveau de vigilance (Norme ITAA).
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2 space-y-4">
+                    
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_ppe }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label class="font-medium text-red-700">Personne Politiquement Exposée (PPE)</label>
+                            <p class="text-gray-500">Mandataire politique, haut fonctionnaire, diplomate...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_high_risk_country }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label class="font-medium text-red-700">Lien Pays à Haut Risque</label>
+                            <p class="text-gray-500">Activités ou fonds provenant d'un pays tiers à risque.</p>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-2 border-gray-100">
+
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_sector_sensitive }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label class="font-medium text-gray-700">Secteur Sensible</label>
+                            <p class="text-gray-500">Horeca, Construction, Diamantaire, Art, Crypto...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_cash_intensive }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label class="font-medium text-gray-700">Activités Espèces (Cash)</label>
+                            <p class="text-gray-500">Manipulation importante d'argent liquide.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            {{ form.is_complex_structure }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label class="font-medium text-gray-700">Structure Complexe</label>
+                            <p class="text-gray-500">Montage patrimonial opaque sans justification claire.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">Conclusion & Notes</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Justification de l'analyse.
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <label for="comments" class="block text-sm font-medium text-gray-700">Commentaires / Vigilance</label>
+                    <div class="mt-1">
+                        {{ form.commentaires }}
+                    </div>
+                    <p class="mt-2 text-sm text-gray-500">
+                        Indiquez ici les éventuelles mesures de vigilance renforcée ou les documents manquants.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button type="button" onclick="window.history.back()" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none mr-3">
+                Annuler
+            </button>
+            <button type="submit" class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                💾 Calculer le Risque & Enregistrer
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

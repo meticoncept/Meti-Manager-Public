@@ -1,0 +1,98 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    
+    <div class="md:flex md:items-center md:justify-between bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate flex items-center">
+                🚦 Matrice TVA {{ year }}
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">Vue d'ensemble de l'avancement des déclarations.</p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4 items-center space-x-4">
+            <div class="flex items-center text-xs text-gray-500 space-x-3 bg-gray-50 px-3 py-2 rounded-md hidden md:flex">
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-500 mr-1"></span> Fait</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-purple-500 mr-1"></span> Encodé</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-400 mr-1"></span> Reçu</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-red-500 mr-1"></span> Retard</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-gray-200 border border-gray-300 mr-1"></span> Vide</span>
+            </div>
+            
+            <a href="{% url 'fiscal_dashboard' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition">
+                ⬅️ Retour Cockpit
+            </a>
+        </div>
+    </div>
+
+    <div class="flex flex-col">
+        <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                <div class="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-64 sticky left-0 bg-gray-50 z-10 shadow-r border-r border-gray-200">
+                                    Dossier Client
+                                </th>
+                                <th class="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase">Q1 / M01-03</th>
+                                <th class="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase">Q2 / M04-06</th>
+                                <th class="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase">Q3 / M07-09</th>
+                                <th class="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase">Q4 / M10-12</th>
+                                <th class="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase border-l border-gray-200">Listing</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for row in matrix_rows %}
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                
+                                <td class="px-6 py-4 whitespace-nowrap sticky left-0 bg-white z-10 border-r border-gray-200 shadow-sm group">
+                                    <div class="flex items-center">
+                                        <span class="flex-shrink-0 text-xl mr-3 opacity-80 group-hover:opacity-100">
+                                            {% if row.type == 'PM' %}🏢{% else %}👤{% endif %}
+                                        </span>
+                                        <div>
+                                            <a href="{% url 'client_detail' row.client.id %}?tab=fiscal" class="text-sm font-bold text-gray-900 hover:text-indigo-600 hover:underline">
+                                                {% if row.type == 'PM' %}{{ row.client.denomination }}{% else %}{{ row.client.nom_complet }}{% endif %}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-2 py-4 text-center">
+                                    {% include "fiscal/partials/status_badge.html" with vat=row.q1 %}
+                                </td>
+                                <td class="px-2 py-4 text-center">
+                                    {% include "fiscal/partials/status_badge.html" with vat=row.q2 %}
+                                </td>
+                                <td class="px-2 py-4 text-center">
+                                    {% include "fiscal/partials/status_badge.html" with vat=row.q3 %}
+                                </td>
+                                <td class="px-2 py-4 text-center">
+                                    {% include "fiscal/partials/status_badge.html" with vat=row.q4 %}
+                                </td>
+                                <td class="px-2 py-4 text-center border-l border-gray-100">
+                                    {% include "fiscal/partials/status_badge.html" with vat=row.listing %}
+                                </td>
+
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500 italic">
+                                    <div class="flex flex-col items-center">
+                                        <svg class="h-10 w-10 text-gray-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                        </svg>
+                                        Aucune donnée disponible.
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

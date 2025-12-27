@@ -1,0 +1,25 @@
+{% if vat %}
+    {# 1. Cas TERMINÉ (Priorité absolue) #}
+    {% if vat.statut == 'DONE' %}
+        <span class="inline-block w-4 h-4 rounded-full bg-green-500 cursor-help" title="✅ Terminé le {{ vat.date_cloture|default:'-' }}"></span>
+
+    {# 2. Cas EN COURS #}
+    {% elif vat.statut == 'PENDING' %}
+        <span class="inline-block w-4 h-4 rounded-full bg-orange-400 cursor-help" title="🟠 En cours de traitement"></span>
+
+    {# 3. Cas RETARD (Date dépassée ET pas fini) #}
+    {% elif vat.is_late %}
+        <span class="inline-block w-4 h-4 rounded-full bg-red-600 animate-pulse cursor-help" title="🔥 RETARD ! Date limite : {{ vat.date_limite|date:'d/m/Y' }}"></span>
+
+    {# 4. Cas PLANIFIÉ (Futur) #}
+    {% elif vat.is_future %}
+        <span class="inline-block w-3 h-3 rounded-full bg-blue-200 border border-blue-300 cursor-help" title="📅 Planifié pour le {{ vat.date_limite|date:'d/m/Y' }}"></span>
+
+    {# 5. Cas À FAIRE (Défaut) #}
+    {% else %}
+        <span class="inline-block w-3 h-3 rounded-full bg-gray-300 border border-gray-400 cursor-help" title="⚪ À faire avant le {{ vat.date_limite|date:'d/m/Y' }}"></span>
+    {% endif %}
+{% else %}
+    {# Pas de tâche trouvée pour cette période #}
+    <span class="text-gray-100 text-xs opacity-50">-</span>
+{% endif %}

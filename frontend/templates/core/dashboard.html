@@ -1,0 +1,338 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    
+    <div class="md:flex md:items-center md:justify-between">
+        <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+            👋 Bonjour, Gestionnaire
+        </h2>
+        <div class="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:mt-0 sm:space-x-6">
+            <div class="mt-2 flex items-center text-sm text-gray-500">
+                Vue d'ensemble du cabinet au {% now "d F Y" %}
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4 flex items-center">
+            ✒️ Suivi des Signatures (LDM)
+        </h3>
+    
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg border-t-4 border-red-500">
+                <div class="px-4 py-3 bg-red-50 border-b border-red-100 flex justify-between items-center">
+                    <h4 class="text-sm font-bold text-red-800 uppercase">⚠️ À Relancer</h4>
+                    <span class="px-2 py-1 text-xs font-bold rounded-full bg-white text-red-600 shadow-sm">
+                        {{ ldm_expired|length }}
+                    </span>
+                </div>
+                <div class="p-4 max-h-64 overflow-y-auto">
+                    {% if ldm_expired %}
+                        <ul class="space-y-3">
+                            {% for ldm in ldm_expired %}
+                            <li class="flex justify-between items-center text-sm">
+                                <div>
+                                    <span class="block font-medium text-gray-900 truncate w-32" title="{{ ldm.client }}">
+                                        {{ ldm.client }}
+                                    </span>
+                                    <span class="text-xs text-red-500">Exp. le {{ ldm.sent_at|date:"d/m" }}</span>
+                                </div>
+                                <a href="{% url 'send_ldm_email' ldm.id %}" onclick="return confirm('Générer un nouveau lien et relancer ce client ?');" class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition">
+                                    ↻ Relancer
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-4 text-gray-400 text-xs italic">
+                            Aucun dossier en retard. Bravo !
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+    
+            <div class="bg-white overflow-hidden shadow rounded-lg border-t-4 border-yellow-400">
+                <div class="px-4 py-3 bg-yellow-50 border-b border-yellow-100 flex justify-between items-center">
+                    <h4 class="text-sm font-bold text-yellow-800 uppercase">⏳ En Attente</h4>
+                    <span class="px-2 py-1 text-xs font-bold rounded-full bg-white text-yellow-600 shadow-sm">
+                        {{ ldm_pending|length }}
+                    </span>
+                </div>
+                <div class="p-4 max-h-64 overflow-y-auto">
+                    {% if ldm_pending %}
+                        <ul class="space-y-3">
+                            {% for ldm in ldm_pending %}
+                            <li class="flex justify-between items-center text-sm">
+                                <div>
+                                    <span class="block font-medium text-gray-900 truncate w-40">
+                                        {{ ldm.client }}
+                                    </span>
+                                    <span class="text-xs text-gray-400">Envoyé le {{ ldm.sent_at|date:"d/m" }}</span>
+                                </div>
+                                <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">...</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-4 text-gray-400 text-xs italic">
+                            Aucune signature en attente.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+    
+            <div class="bg-white overflow-hidden shadow rounded-lg border-t-4 border-green-500">
+                <div class="px-4 py-3 bg-green-50 border-b border-green-100 flex justify-between items-center">
+                    <h4 class="text-sm font-bold text-green-800 uppercase">✅ Derniers Reçus</h4>
+                </div>
+                <div class="p-4 max-h-64 overflow-y-auto">
+                    {% if ldm_signed %}
+                        <ul class="space-y-3">
+                            {% for ldm in ldm_signed %}
+                            <li class="flex justify-between items-center text-sm">
+                                <div class="flex items-center">
+                                    <div class="h-2 w-2 rounded-full bg-green-400 mr-2"></div>
+                                    <span class="font-medium text-gray-900 truncate w-32">
+                                        {{ ldm.client }}
+                                    </span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-xs text-gray-500">{{ ldm.signed_at|date:"d/m" }}</span>
+                                    {% if ldm.fichier %}
+                                    <a href="{{ ldm.fichier.url }}" target="_blank" class="text-[10px] text-indigo-600 hover:text-indigo-900">PDF</a>
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-4 text-gray-400 text-xs italic">
+                            Pas encore de signatures.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+    
+        </div>
+    </div>
+
+    <div class="mt-8 bg-white overflow-hidden shadow rounded-lg border-t-4 border-indigo-500">
+        <div class="px-4 py-3 bg-indigo-50 border-b border-indigo-100 flex justify-between items-center">
+            <h4 class="text-sm font-bold text-indigo-800 uppercase">🛡️ Contrôle Qualité / AML</h4>
+            <span class="px-2 py-1 text-xs font-bold rounded-full bg-white text-indigo-600 shadow-sm">
+                {{ aml_alerts|length }} à revoir
+            </span>
+        </div>
+        <div class="p-4 max-h-64 overflow-y-auto">
+            {% if aml_alerts %}
+                <ul class="divide-y divide-gray-100">
+                    {% for aml in aml_alerts %}
+                    <li class="py-2 flex justify-between items-center text-sm">
+                        <div>
+                            <a href="{% url 'client_detail' aml.client.id %}" class="font-medium text-gray-900 hover:text-indigo-600">
+                                {{ aml.client }}
+                            </a>
+                            <p class="text-xs text-gray-500">
+                                Niveau actuel : <span class="font-bold">{{ aml.get_risk_level_display }}</span>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-xs font-bold {% if aml.next_review_date < today %}text-red-600{% else %}text-orange-500{% endif %}">
+                                {{ aml.next_review_date|date:"d/m/Y" }}
+                            </span>
+                            <a href="{% url 'edit_risk' aml.client.id %}" class="text-[10px] text-indigo-600 underline">Réviser</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center py-4 text-gray-400 text-xs italic">
+                    Tout est en ordre. Aucune révision LAB requise pour l'instant.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if pending_clients %}
+    <div class="mb-8 bg-white border-l-4 border-orange-500 rounded-lg shadow-md overflow-hidden animate-fade-in-down">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-orange-50">
+            <div class="flex items-center">
+                <div class="bg-orange-100 rounded-full p-2 mr-3">
+                    <svg class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">Dossiers en cours d'ouverture</h3>
+                    <p class="text-xs text-orange-600 font-medium">{{ pending_clients|length }} dossiers nécessitent votre attention</p>
+                </div>
+            </div>
+            {% if pending_clients|length > 3 %}
+            <span class="text-xs text-gray-400 italic">Défilez pour voir tout ↕</span>
+            {% endif %}
+        </div>
+        
+        <div class="divide-y divide-gray-100 max-h-80 overflow-y-auto custom-scrollbar">
+            {% for item in pending_clients %}
+            <a href="{% url 'client_detail' item.id %}" class="block hover:bg-gray-50 transition duration-150 ease-in-out group">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center w-1/3">
+                        <span class="inline-flex items-center justify-center h-8 w-8 min-w-[2rem] rounded-full 
+                            {% if item.type == 'PM' %}bg-indigo-100 text-indigo-600{% else %}bg-blue-100 text-blue-600{% endif %} font-bold text-xs mr-3">
+                            {{ item.type }}
+                        </span>
+                        <div class="truncate pr-2">
+                            <p class="text-sm font-bold text-gray-900 group-hover:text-indigo-600 transition-colors truncate">{{ item.name }}</p>
+                            <p class="text-xs text-gray-500 truncate">Bloqué à : <span class="text-red-500 font-medium">{{ item.last_task }}</span></p>
+                        </div>
+                    </div>
+                    <div class="w-1/3 px-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-medium text-gray-600">Avancement</span>
+                            <span class="text-xs font-bold text-gray-800">{{ item.percent }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-orange-500 h-2 rounded-full transition-all duration-500" style="width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                    <div class="w-1/6 text-right">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 mb-1 whitespace-nowrap">
+                            {{ item.remaining }} tâches
+                        </span>
+                        <div class="text-xs text-indigo-600 font-bold group-hover:underline">Ouvrir &rarr;</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Dossiers</dt>
+                            <dd><div class="text-lg font-medium text-gray-900">{{ total_clients }}</div></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-5 py-3">
+                <div class="text-sm"><a href="{% url 'client_list' %}" class="font-medium text-indigo-700 hover:text-indigo-900">Voir tous les dossiers</a></div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 {% if alert_retard > 0 %}border-red-500{% else %}border-green-500{% endif %}">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 {% if alert_retard > 0 %}bg-red-100{% else %}bg-green-100{% endif %} rounded-md p-3">
+                        <svg class="h-6 w-6 {% if alert_retard > 0 %}text-red-600{% else %}text-green-600{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Retards Fiscaux</dt>
+                            <dd>
+                                <div class="text-lg font-medium {% if alert_retard > 0 %}text-red-600{% else %}text-green-600{% endif %}">{{ alert_retard }}</div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-5 py-3">
+                <div class="text-sm"><a href="{% url 'fiscal_dashboard' %}?statut=TODO" class="font-medium text-indigo-700 hover:text-indigo-900">Traiter les urgences</a></div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-orange-100 rounded-md p-3">
+                        <svg class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Échéances (7 jours)</dt>
+                            <dd><div class="text-lg font-medium text-gray-900">{{ alert_urgent }}</div></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-5 py-3">
+                <div class="text-sm"><a href="{% url 'fiscal_dashboard' %}" class="font-medium text-indigo-700 hover:text-indigo-900">Voir le planning</a></div>
+            </div>
+        </div>
+
+         <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-blue-100 rounded-md p-3">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Actions Rapides</dt>
+                            <dd><div class="text-sm text-gray-900">Nouveau Dossier</div></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-5 py-3">
+                <div class="text-sm flex justify-between">
+                    <a href="{% url 'add_pm' %}" class="font-medium text-indigo-700 hover:text-indigo-900">Société</a>
+                    <span class="text-gray-300">|</span>
+                    <a href="{% url 'add_pp' %}" class="font-medium text-indigo-700 hover:text-indigo-900">Indépendant</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <div class="mt-8">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Outils de gestion</h3>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <a href="{% url 'fiscal_matrix' %}" class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                <div class="flex-shrink-0"><span class="text-3xl">🚦</span></div>
+                <div class="flex-1 min-w-0">
+                    <span class="absolute inset-0" aria-hidden="true"></span>
+                    <p class="text-sm font-medium text-gray-900">Matrice Fiscale</p>
+                    <p class="text-sm text-gray-500 truncate">Supervision globale annuelle</p>
+                </div>
+            </a>
+
+            <a href="{% url 'client_list' %}" class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                <div class="flex-shrink-0"><span class="text-3xl">📂</span></div>
+                <div class="flex-1 min-w-0">
+                    <span class="absolute inset-0" aria-hidden="true"></span>
+                    <p class="text-sm font-medium text-gray-900">Annuaire Clients</p>
+                    <p class="text-sm text-gray-500 truncate">Accès aux fiches et documents</p>
+                </div>
+            </a>
+            
+            <a href="#" class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                <div class="flex-shrink-0"><span class="text-3xl">⚖️</span></div>
+                <div class="flex-1 min-w-0">
+                    <span class="absolute inset-0" aria-hidden="true"></span>
+                    <p class="text-sm font-medium text-gray-900">Moniteur & Légal</p>
+                    <p class="text-sm text-gray-500 truncate">Gestion des publications</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

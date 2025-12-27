@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Meti-Manager Signature{% endblock %}</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        [x-cloak] { display: none !important; }
+    </style>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="h-full">
+
+    <div class="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        
+        <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
+            {% if cabinet.logo %}
+                <img class="mx-auto h-32 w-auto object-contain mb-4" src="{{ cabinet.logo.url }}" alt="Logo Cabinet">
+            {% else %}
+                <h2 class="mx-auto text-center text-3xl font-extrabold text-indigo-600">
+                    {{ cabinet.nom|default:"Cabinet Comptable" }}
+                </h2>
+            {% endif %}
+            
+            <h2 class="mt-2 text-center text-3xl font-extrabold text-gray-900">
+                {% block header_title %}Espace Signature Sécurisé{% endblock %}
+            </h2>
+        </div>
+
+        <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-4xl">
+            <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                
+                {% if messages %}
+                    <div class="mb-6 space-y-2">
+                        {% for message in messages %}
+                            <div class="rounded-md p-4 {% if message.tags == 'success' %}bg-green-50 text-green-700{% elif message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-blue-50 text-blue-700{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+                
+            </div>
+            
+            <div class="mt-6 text-center text-xs text-gray-500">
+                <p>Signature sécurisée conforme eIDAS - Propulsé par Meti-Manager</p>
+                <p class="mt-1">&copy; {% now "Y" %} {{ cabinet.nom|default:"Cabinet Fiduciaire" }}. Tous droits réservés.</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<div class="p-6 max-w-4xl mx-auto">
+    <div class="mb-6">
+        <a href="{% url 'inbox:template_list' %}" class="text-slate-500 hover:text-slate-800 flex items-center mb-2 text-sm font-medium">
+            ← Retour aux modèles
+        </a>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {% if form.instance.pk %}Modifier le modèle{% else %}Créer un nouveau modèle{% endif %}
+        </h1>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-8">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r">
+                    <p class="font-bold">Attention</p>
+                    <p>Veuillez corriger les erreurs dans le formulaire.</p>
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.name.label }}</label>
+                    {{ form.name }}
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.category.label }}</label>
+                    {{ form.category }}
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.description.label }}</label>
+                {{ form.description }}
+                <p class="text-xs text-slate-400 mt-1">Visible uniquement en interne.</p>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.subject.label }}</label>
+                {{ form.subject }}
+            </div>
+
+            <div class="mb-8">
+                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.content.label }}</label>
+                {{ form.content }}
+                <div class="mt-2 bg-blue-50 text-blue-800 text-xs p-3 rounded border border-blue-100 flex items-start">
+                    <span class="mr-2 text-lg">💡</span>
+                    <div>
+                        <strong>Variables disponibles :</strong><br>
+                        Utilisez <code>{{ client }}</code> pour le nom du client, 
+                        <code>{{ user }}</code> pour votre nom, 
+                        <code>{{ today }}</code> pour la date du jour.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-6 border-t border-slate-100">
+                <a href="{% url 'inbox:template_list' %}" class="px-6 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
+                    Annuler
+                </a>
+                <button type="submit" class="px-6 py-2 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 shadow-md transition-transform transform hover:scale-105">
+                    💾 Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

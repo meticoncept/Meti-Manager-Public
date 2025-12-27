@@ -1,0 +1,493 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+<style>
+    .iti { width: 100%; }
+    .iti__flag { background-image: url("https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/img/flags.png"); }
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+      .iti__flag { background-image: url("https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/img/flags@2x.png"); }
+    }
+</style>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <div class="md:flex md:items-center md:justify-between mb-8">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-slate-900 sm:text-3xl sm:truncate">
+                {% if form.instance.pk %}
+                    ✏️ Édition du dossier
+                {% else %}
+                    ✨ Création de dossier
+                {% endif %}
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">
+                {% if type == 'PP' %}Personne Physique (Indépendant){% else %}Personne Morale (Société){% endif %}
+                <span class="mx-2">•</span>
+                <span class="text-indigo-600 font-medium">{{ title }}</span>
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
+            <a href="{% url 'client_list' %}" class="inline-flex items-center px-4 py-2 border border-slate-300 rounded-lg shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none transition-colors">
+                Annuler
+            </a>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-blue-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">Identité & Coordonnées</h3>
+                </div>
+                <div class="flex space-x-4">
+                    <label class="inline-flex items-center text-sm">
+                        {{ form.is_client }} <span class="ml-2 font-medium text-slate-700">Client</span>
+                    </label>
+                    <label class="inline-flex items-center text-sm">
+                        {{ form.is_prospect }} <span class="ml-2 font-medium text-slate-700">Prospect</span>
+                    </label>
+                    <label class="inline-flex items-center text-sm">
+                        {{ form.is_fournisseur }} <span class="ml-2 font-medium text-slate-700">Fournisseur</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 gap-y-6 gap-x-6 sm:grid-cols-6">
+                {% if type == 'PP' %}
+                    <div class="sm:col-span-6 bg-blue-50 border-2 border-dashed border-blue-200 rounded-xl p-6 mb-4 transition-colors hover:border-blue-400" id="drop-zone-eid">
+                        <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                            <div class="shrink-0 relative group cursor-pointer">
+                                <div class="h-24 w-24 rounded-full overflow-hidden border-4 border-white shadow-md bg-slate-200 flex items-center justify-center">
+                                    {% if form.instance.photo %}
+                                        <img id="eid-photo-preview" src="{{ form.instance.photo.url }}" class="h-full w-full object-cover">
+                                    {% else %}
+                                        <svg id="photo-placeholder-text" class="h-12 w-12 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                        <img id="eid-photo-preview" src="#" class="h-full w-full object-cover hidden">
+                                    {% endif %}
+                                </div>
+                                <div class="hidden">{{ form.photo }}</div>
+                            </div>
+
+                            <div class="flex-1 text-center sm:text-left">
+                                <h4 class="text-sm font-bold text-blue-900 uppercase tracking-wide">Lecture eID Automatique</h4>
+                                <p class="text-xs text-blue-700 mt-1 mb-3">
+                                    Glissez ici le fichier <strong>.eid</strong> ou <strong>.zip</strong> généré par le lecteur de carte.<br>
+                                    Cela remplira automatiquement le nom, le registre national et l'adresse.
+                                </p>
+                                <label class="inline-flex items-center px-3 py-1.5 border border-blue-300 shadow-sm text-xs font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 cursor-pointer">
+                                    <span>📂 Sélectionner fichier eID</span>
+                                    <input type="file" class="hidden" onchange="document.getElementById('drop-zone-eid').dispatchEvent(new DragEvent('drop', { dataTransfer: { files: this.files } }))">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-6 bg-slate-50 rounded-lg p-4 border border-slate-200 mb-4">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">
+                            📂 Copie de la Carte d'Identité (PDF ou Scan) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex items-center">
+                            {{ form.copie_carte_identite }}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Obligatoire pour le dossier Anti-Blanchiment (LAB). Recto-Verso recommandé.</p>
+                    </div>
+
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Civilité</label>
+                        {{ form.civilite }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nom <span class="text-red-500">*</span></label>
+                        {{ form.nom }}
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Prénom <span class="text-red-500">*</span></label>
+                        {{ form.prenom }}
+                    </div>
+                    
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Registre National</label>
+                        {{ form.registre_national }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date Naissance</label>
+                        {{ form.date_naissance }}
+                    </div>
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Etat Civil</label>
+                        {{ form.etat_civil }}
+                    </div>
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Pers. Charge</label>
+                        {{ form.personnes_a_charge }}
+                    </div>
+
+                {% else %}
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dénomination Sociale <span class="text-red-500">*</span></label>
+                        {{ form.denomination }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Forme Juridique</label>
+                        {{ form.forme_juridique }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date Constitution</label>
+                        {{ form.date_constitution }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Site Web</label>
+                        {{ form.site_web }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Secteur Activité</label>
+                        {{ form.secteur_activite }}
+                    </div>
+                {% endif %}
+
+                <div class="sm:col-span-6 border-t border-slate-100 my-2"></div>
+                
+                <div class="sm:col-span-6">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Rue et numéro</label>
+                    {{ form.rue }}
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Code Postal</label>
+                    {{ form.code_postal }}
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Ville</label>
+                    {{ form.ville }}
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Pays</label>
+                    {{ form.pays }}
+                </div>
+
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Email <span class="text-red-500">*</span></label>
+                    {{ form.email }}
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Téléphone</label>
+                    {{ form.telephone }}
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-indigo-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center">
+                <div class="bg-indigo-100 p-2 rounded-lg mr-3">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Données Légales & Fiscales</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 gap-y-6 gap-x-6 sm:grid-cols-6">
+                
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Numéro d'Entreprise (BCE)</label>
+                    <div class="relative">
+                        {{ form.numero_entreprise }} 
+                    </div>
+                </div>
+                
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Numéro TVA</label>
+                    {{ form.numero_tva }}
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Régime TVA <span class="text-red-500">*</span></label>
+                    {{ form.regime_tva }}
+                </div>
+
+                {% if type == 'PM' %}
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Statut BCE</label>
+                        {{ form.statut_bce }} </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date Début (BCE)</label>
+                        {{ form.date_debut_bce }}
+                    </div>
+
+                    <div class="sm:col-span-6">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Activités NACE (Importées)</label>
+                        {{ form.nace_principal }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-emerald-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center">
+                <div class="bg-emerald-100 p-2 rounded-lg mr-3">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Lettre de Mission : Paramètres</h3>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 gap-y-6 gap-x-6 sm:grid-cols-6">
+                
+                <div class="sm:col-span-6 grid grid-cols-5 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Début Mission</label>
+                        {{ form.date_debut_mission }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Début Compta</label>
+                        {{ form.date_debut_compta }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Période TVA</label>
+                        {{ form.periode_debut_tva }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">1er Ex. Impôt</label>
+                        {{ form.debut_impot_annee }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">1ère Clôture</label>
+                        {{ form.date_cloture_premier_bilan }}
+                    </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Unité d'Établissement</label>
+                    {{ form.unite_etablissement }}
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Adresse Exploitation</label>
+                    {{ form.adresse_etablissement }}
+                </div>
+
+                {% if type == 'PM' %}
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Représentant Légal (Signataire)</label>
+                        {{ form.representant_legal_nom }}
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Qualité (ex: Gérant)</label>
+                        {{ form.qualite_representant }}
+                    </div>
+                {% else %}
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mandataire / Tuteur (Optionnel)</label>
+                        {{ form.representant_legal_nom }}
+                        <p class="text-xs text-slate-400">Laisser vide si le client signe lui-même.</p>
+                    </div>
+                    <div class="hidden">
+                        {{ form.qualite_representant }}
+                    </div>
+                {% endif %}
+
+                <div class="sm:col-span-6 pt-2">
+                    <label class="inline-flex items-center">
+                        {{ form.mission_dirigeant }} 
+                        <span class="ml-2 text-sm text-slate-700 font-medium">Inclure la déclaration IPP du Dirigeant dans la mission ?</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-amber-500">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center">
+                <div class="bg-amber-100 p-2 rounded-lg mr-3">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Honoraires & Facturation</h3>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <h4 class="font-bold text-slate-700 mb-3 border-b border-slate-200 pb-2">Année de démarrage (Prorata)</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-slate-500 uppercase">Année concernée</label>
+                            {{ form.forfait_prorata_annee }}
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 uppercase">Montant Total (€ HTVA)</label>
+                            {{ form.forfait_prorata_montant }}
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 uppercase">Nombre de factures</label>
+                            {{ form.forfait_prorata_factures }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                    <h4 class="font-bold text-indigo-800 mb-3 border-b border-indigo-200 pb-2">Année Pleine (Futur)</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-indigo-500 uppercase">À partir de l'année</label>
+                            {{ form.forfait_pleine_annee }}
+                        </div>
+                        <div>
+                            <label class="block text-xs text-indigo-500 uppercase">Montant Annuel (€ HTVA)</label>
+                            {{ form.forfait_pleine_montant }}
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-indigo-500 uppercase">Fréquence</label>
+                                <input type="text" value="Trimestriel (4x)" disabled class="w-full bg-indigo-100 text-slate-500 text-sm border-transparent rounded">
+                                <div class="hidden">{{ form.forfait_pleine_factures }}</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-indigo-500 uppercase">1ère Facture en</label>
+                                {{ form.debut_facturation_mois }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-slate-400">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center cursor-pointer" onclick="document.getElementById('clauses-content').classList.toggle('hidden')">
+                <div class="bg-slate-200 p-2 rounded-lg mr-3">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Clauses & Dispositions (Optionnel)</h3>
+                <svg class="w-5 h-5 ml-auto text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            
+            <div id="clauses-content" class="hidden p-6 space-y-6">
+                <div class="bg-slate-50 p-4 rounded-lg">
+                    <label class="inline-flex items-center font-bold text-slate-700 mb-2">
+                        {{ form.article_10_actif }}
+                        <span class="ml-2">Activer l'Article 10 (Clause personnalisée)</span>
+                    </label>
+                    <div class="grid grid-cols-1 gap-4 mt-2">
+                        {{ form.article_10_titre }}
+                        {{ form.article_10_contenu }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dispositions hors articles (Fin de contrat)</label>
+                    {{ form.dispositions_hors_article }}
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky bottom-6 flex justify-end">
+            <button type="submit" class="inline-flex items-center px-8 py-4 border border-transparent shadow-2xl text-base font-bold rounded-full text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all transform hover:scale-105">
+                <svg class="-ml-1 mr-2 h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                Enregistrer le dossier
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/eid_reader.js' %}"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // TÉLÉPHONE
+    const phoneInput = document.getElementById('phone_input');
+    if (phoneInput) {
+        const iti = window.intlTelInput(phoneInput, {
+            initialCountry: "be",
+            preferredCountries: ["be", "fr", "lu"],
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+        });
+    }
+
+    // AUTO-REMPLISSAGE BCE
+    const inputTva = document.getElementById('input_tva');
+    const inputBce = document.getElementById('input_bce');
+    
+    if (inputTva) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "hidden mt-1 text-xs bg-indigo-600 text-white px-3 py-1 rounded shadow hover:bg-indigo-700 transition font-bold flex items-center";
+        btn.innerHTML = "⬇️ IMPORTER DONNÉES BCE";
+        inputTva.parentNode.appendChild(btn);
+
+        inputTva.addEventListener('keyup', function() {
+            let val = this.value.replace(/[^0-9]/g, '');
+            if (val.length >= 9) {
+                btn.classList.remove('hidden');
+                // Auto-fill BCE formaté
+                let bce = "0" + val.substring(0, 3) + "." + val.substring(3, 6) + "." + val.substring(6);
+                if(inputBce) inputBce.value = bce;
+            } else {
+                btn.classList.add('hidden');
+            }
+        });
+
+        btn.addEventListener('click', function() {
+            const vat = inputTva.value.replace(/[^0-9]/g, '');
+            btn.innerHTML = "⏳ Recherche...";
+            btn.disabled = true;
+
+            fetch(`/clients/fetch-data/?vat=${vat}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        // Mapping complet
+                        const fields = {
+                            'id_denomination': data.denomination,
+                            'id_nom': data.denomination, // Fallback
+                            'id_rue': data.rue,
+                            'id_code_postal': data.code_postal,
+                            'id_ville': data.ville,
+                            'id_statut_bce': data.statut,
+                            'id_date_debut_bce': data.date_debut,
+                            'id_nace_principal': data.nace
+                        };
+
+                        // Remplissage
+                        for (const [id, val] of Object.entries(fields)) {
+                            const el = document.getElementById(id);
+                            // Fallback pour date constitution si date_debut_bce n'existe pas
+                            const elAlt = (id === 'id_date_debut_bce') ? document.getElementById('id_date_constitution') : null;
+                            
+                            if (el && val) {
+                                el.value = val;
+                                el.classList.add('bg-green-50');
+                            } else if (elAlt && val) {
+                                elAlt.value = val;
+                                elAlt.classList.add('bg-green-50');
+                            }
+                        }
+                        
+                        btn.innerHTML = "✅ DONNÉES IMPORTÉES";
+                        btn.classList.replace('bg-indigo-600', 'bg-green-600');
+                        setTimeout(() => btn.classList.add('hidden'), 3000);
+                        
+                    } else {
+                        alert("Erreur BCE : " + data.error);
+                        btn.innerHTML = "Réessayer";
+                    }
+                })
+                .catch(e => {
+                    console.error(e);
+                    alert("Erreur technique (Voir console)");
+                    btn.innerHTML = "Réessayer";
+                })
+                .finally(() => btn.disabled = false);
+        });
+    }
+});
+</script>
+{% endblock %}

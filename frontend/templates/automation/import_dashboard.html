@@ -1,0 +1,78 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Import Intelligent (IA){% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+            📥 Pont MyMinfin & CSAM
+        </h2>
+        <p class="mt-3 text-lg text-slate-500">
+            Déposez vos documents officiels ici. <br>
+            <span class="text-blue-600 font-semibold">L'Intelligence Artificielle</span> va les lire et les classer automatiquement.
+        </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl p-10 border-2 border-dashed border-blue-200 hover:border-blue-500 transition-all duration-300 group">
+        <form method="post" enctype="multipart/form-data" class="space-y-4 text-center">
+            {% csrf_token %}
+            
+            <div class="flex flex-col items-center justify-center py-8 cursor-pointer relative">
+                <div class="h-20 w-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                
+                <label for="file-upload" class="cursor-pointer w-full h-full absolute inset-0"></label>
+                <input id="file-upload" name="files" type="file" multiple class="sr-only" onchange="this.form.submit()">
+                
+                <span class="text-xl font-medium text-slate-900">
+                    Cliquez pour sélectionner
+                </span>
+                <span class="text-sm text-slate-500 mt-2">
+                    ou glissez vos PDF ici
+                </span>
+            </div>
+            
+            <div class="mt-6 flex items-center justify-center space-x-2 text-xs text-slate-400 bg-slate-50 py-2 rounded-full px-4 inline-flex">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span>Compatible : Avertissement-Extrait de Rôle, Avis de paiement, Décomptes TVA...</span>
+            </div>
+        </form>
+    </div>
+
+    {% if pending_count > 0 %}
+    <div class="mt-10 bg-white rounded-lg shadow border border-orange-200 overflow-hidden">
+        <div class="bg-orange-50 px-4 py-3 border-b border-orange-200 flex items-center">
+            <svg class="w-5 h-5 text-orange-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            <h3 class="text-sm font-bold text-orange-800">⚠️ {{ pending_count }} Fichiers non identifiés</h3>
+        </div>
+        <div class="p-4">
+            <p class="text-sm text-slate-600 mb-3">L'IA n'a pas trouvé de numéro de TVA ou RN connu dans ces fichiers :</p>
+            <ul class="space-y-2">
+                {% for f in pending_files %}
+                    <li class="text-sm bg-slate-50 p-2 rounded flex justify-between items-center text-slate-700 font-mono">
+                        <span>📄 {{ f }}</span>
+                        <span class="text-xs text-red-500 bg-red-50 px-2 py-1 rounded">Inconnu</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if messages %}
+    <div class="mt-6 space-y-2">
+        {% for message in messages %}
+            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200{% elif message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

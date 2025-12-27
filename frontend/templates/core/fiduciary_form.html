@@ -1,0 +1,228 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Configuration du Cabinet{% endblock %}
+
+{% block content %}
+<style>
+    /* Style pour rendre le bouton d'upload joli (Indigo & Arrondi) */
+    input[type="file"]::file-selector-button {
+        background-color: #eef2ff !important; /* Indigo-50 */
+        color: #4338ca !important;        /* Indigo-700 */
+        border: 1px solid #c7d2fe !important;
+        border-radius: 9999px !important; /* Pill shape */
+        padding: 0.4rem 1rem !important;
+        margin-right: 1rem !important;
+        font-weight: 600 !important;
+        font-size: 0.75rem !important;
+        cursor: pointer !important;
+        transition: all 0.2s;
+    }
+    input[type="file"]::file-selector-button:hover {
+        background-color: #e0e7ff !important; /* Indigo-100 */
+        color: #3730a3 !important;
+    }
+</style>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <div class="md:flex md:items-center md:justify-between mb-6">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                🏢 Mon Cabinet (Fiduciaire)
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Configuration générale et tarifs pour les Lettres de Mission.
+            </p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="bg-white shadow rounded-lg overflow-hidden">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+            
+            <div class="p-6 space-y-8">
+                
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 border-b pb-2">💎 Identité & Contact</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nom du Cabinet</label>
+                            {{ form.nom }}
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 items-start">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Logo</label>
+                                {{ form.logo }}
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Couleur Principale</label>
+                                <div class="flex items-center space-x-2">
+                                    {{ form.couleur_primaire }}
+                                    <span class="text-xs text-gray-500">(Thème PDF)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Adresse Complète</label>
+                            <div class="grid grid-cols-6 gap-2 mt-1">
+                                <div class="col-span-6">{{ form.rue }}</div>
+                                <div class="col-span-2">{{ form.code_postal }}</div>
+                                <div class="col-span-4">{{ form.ville }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Email</label>
+                                {{ form.email }}
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Téléphone</label>
+                                {{ form.telephone }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 border-b pb-2">⚖️ Légal & Banque</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">BCE / TVA</label>
+                            {{ form.numero_tva }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">IBAN</label>
+                            {{ form.iban }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-md border border-blue-100">
+                    <h3 class="text-lg font-medium text-blue-900 mb-4 flex items-center">
+                        🎓 Accréditation ITAA & Représentation
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-blue-800">Numéro ITAA du Cabinet</label>
+                            {{ form.numero_itaa }}
+                        </div>
+                        <div class="pt-2 border-t border-blue-200">
+                            <label class="block text-sm font-bold text-blue-800 mb-2">Représentant Légal (Signataire)</label>
+                            <div class="grid grid-cols-1 gap-3">
+                                <div>
+                                    <span class="text-xs text-blue-600">Nom Complet</span>
+                                    {{ form.representant_legal }}
+                                </div>
+                                
+                                <div>
+                                    <span class="text-xs text-blue-600">Signature Manuscrite (Image)</span>
+                                    <div class="mt-1">
+                                        {{ form.signature_manuscrite }}
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <span class="text-xs text-blue-600">N° ITAA (Perso)</span>
+                                        {{ form.representant_itaa }}
+                                    </div>
+                                    <div>
+                                        <span class="text-xs text-blue-600">N° TVA Représentant</span>
+                                        {{ form.representant_tva }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="p-6 bg-gray-50">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 border-b pb-2 flex justify-between items-center">
+                    💰 Tarifs (Lettre de Mission)
+                    <span class="text-xs font-normal bg-green-100 text-green-800 px-2 py-1 rounded">HTVA</span>
+                </h3>
+                
+                <p class="text-sm text-gray-500 mb-6 italic">
+                    Ces tarifs serviront de base par défaut pour vos contrats.
+                </p>
+
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Comptabilité & TVA</h4>
+                        <div class="grid grid-cols-1 gap-y-3">
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Encodage</label><div class="w-32 relative">{{ form.tarif_comptabilite }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Déclaration TVA</label><div class="w-32 relative">{{ form.tarif_fiscalite_tva }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Listing TVA</label><div class="w-32 relative">{{ form.tarif_listing_tva }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Clôture</label><div class="w-32 relative">{{ form.tarif_cloture }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Fiscalité & Bilans</h4>
+                        <div class="grid grid-cols-1 gap-y-3">
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Déclaration ISOC</label><div class="w-32 relative">{{ form.tarif_fiscalite_isoc }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Comptes Annuels</label><div class="w-32 relative">{{ form.tarif_comptes_annuels }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Déclaration IPP</label><div class="w-32 relative">{{ form.tarif_fiscalite_ipp }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Fiches 281.xx</label><div class="w-32 relative">{{ form.tarif_fiche_281 }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Précompte Prof.</label><div class="w-32 relative">{{ form.tarif_precompte }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Administratif</h4>
+                        <div class="grid grid-cols-1 gap-y-3">
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Moniteur</label><div class="w-32 relative">{{ form.tarif_moniteur }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                            <div class="flex items-center justify-between"><label class="text-sm text-gray-700">Secrétariat</label><div class="w-32 relative">{{ form.tarif_administratif }}<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">€</div></div></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Documents Légaux</h4>
+                        
+                        <div class="pt-2">
+                            <label class="block text-sm font-bold text-gray-700 mb-2">
+                                📄 Conditions Générales de Vente (PDF)
+                            </label>
+                            <div class="mt-1">
+                                {{ form.conditions_generales }}
+                            </div>
+                            <p class="mt-2 text-xs text-gray-500 flex items-center">
+                                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Ce fichier sera proposé au téléchargement lors de la signature.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="px-6 py-4 bg-gray-100 flex justify-end items-center border-t border-gray-200">
+            <a href="{% url 'moniteur_dashboard' %}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">Annuler</a>
+            <button type="submit" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-bold rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+                💾 Enregistrer la configuration
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="url"], input[type="number"]');
+        inputs.forEach(input => {
+            if (!input.classList.contains('text-right')) { 
+                input.classList.add('shadow-sm', 'focus:ring-indigo-500', 'focus:border-indigo-500', 'block', 'w-full', 'sm:text-sm', 'border-gray-300', 'rounded-md', 'py-2', 'px-3');
+            } else {
+                input.classList.add('shadow-sm', 'focus:ring-indigo-500', 'focus:border-indigo-500', 'block', 'w-full', 'sm:text-sm', 'border-gray-300', 'rounded-md', 'py-1', 'px-2');
+            }
+        });
+    });
+</script>
+{% endblock %}

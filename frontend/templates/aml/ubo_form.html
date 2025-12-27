@@ -1,0 +1,157 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Ajout Actionnaire / UBO{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+    
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">💰 Actionnariat & UBO</h2>
+            <p class="text-sm text-gray-500">
+                Structure de l'actionnariat pour <strong class="text-indigo-600">{{ client.denomination|default:client.nom_complet }}</strong>
+            </p>
+        </div>
+        <button onclick="history.back()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+            Annuler
+        </button>
+    </div>
+
+    <div class="bg-white shadow-lg rounded-xl overflow-hidden border-t-4 border-indigo-500">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800">Détails de l'actionnaire</h3>
+        </div>
+
+        <form method="POST" class="p-6 space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="target_tab" value="{{ target_tab|default:'dashboard' }}">
+
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Type de détendeur</label>
+                {{ form.type_beneficiaire }}
+            </div>
+
+            <div id="block-pp" class="space-y-4 p-4 bg-blue-50 rounded border border-blue-100">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nom</label>
+                        {{ form.nom }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Prénom</label>
+                        {{ form.prenom }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Registre National</label>
+                    {{ form.registre_national }}
+                </div>
+            </div>
+
+            <div id="block-pm" class="space-y-4 p-4 bg-orange-50 rounded border border-orange-100 hidden">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dénomination Société</label>
+                    {{ form.denomination }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Numéro Entreprise (BCE)</label>
+                    {{ form.numero_entreprise }}
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+                <div class="grid grid-cols-2 gap-6 items-start">
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-bold uppercase text-slate-500">% Parts détenues</label>
+                            
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium 
+                                {% if parts_disponibles == 0 %}bg-red-100 text-red-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                Max dispo : {{ parts_disponibles|default:"100" }}%
+                            </span>
+                        </div>
+                        
+                        {{ form.pourcentage_parts }}
+                        
+                        <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2 overflow-hidden">
+                            <div class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: {{ parts_disponibles|default:'100' }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-2 rounded transition-colors" id="ubo-checkbox-container">
+                        <div class="flex items-center">
+                            {{ form.is_beneficiary }}
+                            <label class="ml-2 text-sm text-slate-700 font-bold">Est un Bénéficiaire Effectif (UBO)</label>
+                        </div>
+                        <p id="ubo-warning-pm" class="text-xs text-orange-600 mt-1 hidden">
+                            🚫 <strong>Impossible :</strong> Une société ne peut pas être un UBO. C'est une structure intermédiaire.
+                        </p>
+                        <p id="ubo-info-pp" class="text-xs text-gray-500 mt-1">
+                            ℹ️ Personne physique possédant ou contrôlant la société.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end border-t border-slate-100 pt-4">
+                <button type="submit" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none transition-transform transform hover:scale-105">
+                    💾 Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleUboFields() {
+        const typeSelect = document.getElementById('id_type_beneficiaire');
+        const blockPP = document.getElementById('block-pp');
+        const blockPM = document.getElementById('block-pm');
+        
+        // Gestion de la case à cocher UBO
+        const uboCheckbox = document.getElementById('id_is_beneficiary');
+        const uboContainer = document.getElementById('ubo-checkbox-container');
+        const warningPM = document.getElementById('ubo-warning-pm');
+        const infoPP = document.getElementById('ubo-info-pp');
+
+        if (typeSelect.value === 'PM') {
+            // SI C'EST UNE SOCIÉTÉ (PM)
+            blockPP.classList.add('hidden');
+            blockPM.classList.remove('hidden');
+            
+            // On force UBO à FAUX et on désactive
+            uboCheckbox.checked = false;
+            // On désactive le clic (mais on laisse la valeur envoyée si besoin, ici false)
+            uboCheckbox.setAttribute('disabled', 'disabled'); 
+            
+            // Visuel
+            uboContainer.classList.add('bg-orange-50', 'opacity-50');
+            warningPM.classList.remove('hidden');
+            infoPP.classList.add('hidden');
+
+        } else {
+            // SI C'EST UN HUMAIN (PP)
+            blockPP.classList.remove('hidden');
+            blockPM.classList.add('hidden');
+            
+            // On réactive
+            uboCheckbox.removeAttribute('disabled');
+            
+            // Visuel
+            uboContainer.classList.remove('bg-orange-50', 'opacity-50');
+            uboContainer.classList.add('bg-green-50');
+            warningPM.classList.add('hidden');
+            infoPP.classList.remove('hidden');
+        }
+    }
+
+    // Avant l'envoi du formulaire, il faut réactiver la checkbox sinon la valeur n'est pas envoyée
+    document.querySelector('form').addEventListener('submit', function() {
+        document.getElementById('id_is_beneficiary').removeAttribute('disabled');
+    });
+
+    // Lancer au chargement
+    document.addEventListener('DOMContentLoaded', toggleUboFields);
+</script>
+{% endblock %}

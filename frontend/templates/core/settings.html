@@ -1,0 +1,75 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Paramètres du Cabinet{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    
+    <div class="md:flex md:items-center md:justify-between mb-6">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                ⚙️ Configuration du Cabinet
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Ces informations apparaîtront sur vos factures et lettres de mission.
+            </p>
+        </div>
+    </div>
+
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            
+            {% if cabinet.logo %}
+            <div class="mb-6 flex items-center">
+                <div class="h-24 w-24 flex-shrink-0 overflow-hidden rounded-full border border-gray-200">
+                    <img class="h-full w-full object-cover" src="{{ cabinet.logo.url }}" alt="Logo cabinet">
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">Logo actuel</h3>
+                    <p class="text-sm text-gray-500">Visible sur vos documents.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                    
+                    <div class="sm:col-span-6">
+                        <h3 class="text-lg font-medium text-gray-900 border-b pb-2 mb-4">Identité</h3>
+                    </div>
+
+                    {% for field in form %}
+                        {% if field.name in 'nom,numero_tva,logo' %}
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700">{{ field.label }}</label>
+                            <div class="mt-1">{{ field }}</div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="sm:col-span-6">
+                        <h3 class="text-lg font-medium text-gray-900 border-b pb-2 mb-4 mt-6">Coordonnées & Bancaire</h3>
+                    </div>
+
+                    {% for field in form %}
+                        {% if field.name not in 'nom,numero_tva,logo' %}
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700">{{ field.label }}</label>
+                            <div class="mt-1">{{ field }}</div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="pt-5 border-t border-gray-200 flex justify-end">
+                    <button type="submit" class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                        💾 Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

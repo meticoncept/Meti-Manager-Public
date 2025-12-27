@@ -1,0 +1,309 @@
+<!DOCTYPE HTML>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Lettre de Mission PM</title>
+    <style>
+        /* RESET BRUTAL POUR FORCER LE PDF A OBEIR */
+        body { margin: 0; padding: 0; font-family: Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.3; color: #000; }
+        p { margin: 0; padding: 0; }
+        
+        /* STYLE DES VARIABLES */
+        .dynamic-data { color: #0000FF !important; font-weight: bold; }
+
+        /* STYLE DES TITRES DE SECTION (GRIS) */
+        .section-title {
+            background-color: #eee;
+            border-bottom: 1px solid #999;
+            padding: 5px;
+            font-weight: bold;
+            font-size: 11pt;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            display: block;
+            width: 100%;
+        }
+
+        /* STYLE DES CELLULES DE TEXTE */
+        td { 
+            vertical-align: top; 
+            padding: 2px 0; 
+            text-align: justify;
+        }
+
+        /* PUCE DE LISTE (SIMULÉE PAR UNE COLONNE DE TABLEAU) */
+        .bullet { width: 15px; text-align: center; vertical-align: top; }
+        
+        /* LIGNES DE SÉPARATION POUR LE TABLEAU DES PRIX */
+        .border-bottom { border-bottom: 1px solid #ccc; padding: 5px 0; }
+    </style>
+</head>
+<body>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="center" style="padding-bottom: 20px;">
+                <span style="font-size: 16pt; text-decoration: underline; text-transform: uppercase; font-weight: bold;">LETTRE DE MISSION</span>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding-bottom: 10px;"><strong>ENTRE LES SOUSSIGNÉS :</strong></td>
+        </tr>
+    </table>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 15px;">
+        <tr>
+            <td style="padding-bottom: 15px;">
+                <strong>D'UNE PART, LE PROFESSIONNEL :</strong><br>
+                La société <span class="dynamic-data">{{ settings.nom|default:"VOTRE FIDUCIAIRE" }}</span><br>
+                Siège social : <span class="dynamic-data">{{ settings.rue }}, {{ settings.code_postal }} {{ settings.ville }}</span><br>
+                BCE : <span class="dynamic-data">{{ settings.numero_tva }}</span><br>
+                Représentée par : <span class="dynamic-data">{{ settings.email }}</span> (Gestionnaire)<br>
+                Ci-après dénommée <em>« le professionnel »</em>,
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <strong>ET D'AUTRE PART, LE CLIENT :</strong><br>
+                La société <span class="dynamic-data">{{ client.denomination }}</span><br>
+                Forme Juridique : <span class="dynamic-data">{{ client.get_forme_juridique_display }}</span><br>
+                Siège Social : <span class="dynamic-data">{{ client.rue }}, {{ client.code_postal }} {{ client.ville }}</span><br>
+                BCE : <span class="dynamic-data">{{ client.numero_entreprise }}</span><br>
+                TVA : <span class="dynamic-data">{{ client.numero_tva|default:"Non assujetti" }}</span><br>
+                
+                {% if client.unites_etablissement.exists %}
+                    <br><strong>Unités d'établissement :</strong><br>
+                    {% for unit in client.unites_etablissement.all %}
+                        - <span class="dynamic-data">{{ unit.adresse|default:unit.rue }}, {{ unit.code_postal }} {{ unit.ville|default:unit.localite }}</span><br>
+                    {% endfor %}
+                {% endif %}
+
+                <br>
+                Représentée par : <span class="dynamic-data">Son organe de gestion</span><br>
+                Ci-après dénommée <em>« le client »</em>,
+            </td>
+        </tr>
+    </table>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr><td>Il est convenu ce qui suit :</td></tr>
+    </table>
+
+    <div class="section-title">Article 1. – Mission</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td style="padding-bottom: 10px;">
+                Le client déclare par la présente qu'il confie au professionnel, qui l'accepte, la mission mentionnée ci-dessous :
+            </td>
+        </tr>
+        <tr><td style="font-weight: bold; text-decoration: underline; padding-top: 5px;">DESCRIPTION DE LA MISSION :</td></tr>
+        
+        <tr><td style="padding-top: 10px; font-style: italic; text-decoration: underline;">Sous l’angle de l’organisation comptable :</td></tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>La tenue de la comptabilité complète.</td></tr>
+                    <tr><td class="bullet">•</td><td>Conseils relatifs à l’organisation comptable et administrative.</td></tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr><td style="padding-top: 10px; font-style: italic; text-decoration: underline;">Sous l’angle du droit des sociétés :</td></tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>La rédaction des comptes annuels.</td></tr>
+                    <tr><td class="bullet">•</td><td>La préparation de l'assemblée générale annuelle en vue de l'approbation des comptes.</td></tr>
+                    <tr><td class="bullet">•</td><td>Dépôts des comptes annuels approuvés à la Banque Nationale de Belgique.</td></tr>
+                    <tr><td class="bullet">•</td><td>Assistance relative au respect du droit des sociétés.</td></tr>
+                    <tr><td class="bullet">•</td><td><strong>Registre UBO :</strong> Inscription initiale et mise à jour annuelle des bénéficiaires effectifs (Art. 14/1 du Code des Sociétés).</td></tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr><td style="padding-top: 10px; font-style: italic; text-decoration: underline;">Sous l’angle fiscal :</td></tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>L'accomplissement des formalités administratives fiscales.</td></tr>
+                    <tr><td class="bullet">•</td><td>Rédaction et/ou dépôt de déclarations T.V.A. (<span class="dynamic-data">{{ client.get_regime_tva_display }}</span>).</td></tr>
+                    <tr><td class="bullet">•</td><td>Rédaction et/ou dépôt des déclarations d'impôts : <strong>ISOC : OUI</strong> / <strong>IPP : NON</strong>.</td></tr>
+                    <tr><td class="bullet">•</td><td>Assurer la défense des intérêts du client auprès des administrations fiscales.</td></tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr><td style="padding-top: 10px; font-style: italic; text-decoration: underline;">Sous l’angle de la fourniture de conseils :</td></tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>Conseils relatifs à la constitution d'une société et plan financier.</td></tr>
+                    <tr><td class="bullet">•</td><td>Aide à l'obtention de subsides et conseils en analyse financière (tableaux de bord, situations intermédiaires).</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 1bis. – Début de la mission</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td style="padding-bottom: 5px;">
+                La mission prend cours le <span class="dynamic-data">{{ date }}</span> et implique une première intervention pour :
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>La tenue de la comptabilité à partir de la date d'effet.</td></tr>
+                    <tr><td class="bullet">•</td><td>La déclaration TVA à partir du premier trimestre utile.</td></tr>
+                    <tr><td class="bullet">•</td><td>La première clôture de l'exercice comptable.</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 2. – Calcul des honoraires</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td style="padding-bottom: 10px;">
+                Les tarifs horaires convenus correspondent aux montants en euros et hors TVA repris à titre exemplatif dans le tableau ci-après :
+            </td>
+        </tr>
+    </table>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-top: 5px; margin-bottom: 15px;">
+        <tr><td width="70%" class="border-bottom">Enregistrement comptable</td><td width="30%" align="right" class="border-bottom"><strong>{{ settings.tarif_comptabilite|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Déclaration TVA / Listing TVA</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_fiscalite_tva|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Déclaration fiscale ISOC</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_fiscalite_isoc|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Déclaration fiscale IPP</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_fiscalite_ipp|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Clôture comptable</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_cloture|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Établissement des comptes annuels</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_comptes_annuels|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Formalités Moniteur Belge</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_moniteur|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Déclaration précompte professionnel</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_precompte|default:"Sur demande" }} € / h</strong></td></tr>
+        <tr><td class="border-bottom">Attestations, mails, courriers divers</td><td align="right" class="border-bottom"><strong>{{ settings.tarif_administratif|default:"Sur demande" }} € / demande</strong></td></tr>
+    </table>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr><td style="text-decoration: underline; font-weight: bold; padding-bottom: 5px;">FORFAIT ANNUEL CONVENU :</td></tr>
+        
+        <tr>
+            <td>
+                Le forfait annuel s'élèvera à <strong><span class="dynamic-data">(À définir selon volume) €</span></strong> hors TVA.
+                <br><br>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: justify;">
+                Ce montant est basé sur le volume de travail estimé à ce jour (le nombre de documents à traiter, les déclarations de TVA trimestrielles/mensuelles...), le niveau de difficulté du dossier, la nature de l’activité et le temps estimé que le personnel spécialisé du professionnel devra y consacrer. Si l’un de ces facteurs devait évoluer dans le futur, les honoraires seront adaptés en fonction.<br><br>
+                Ne sont pas inclus dans le budget susmentionné :
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr><td class="bullet">•</td><td>Le contrôle et/ou le redressement de comptes en raison d’erreurs ou manquements constatés dans les comptabilisations antérieures à la prise de cours de la mission ;</td></tr>
+                    <tr><td class="bullet">•</td><td>L’assistance et l’accompagnement lors de contrôles fiscaux et/ou administratifs ;</td></tr>
+                    <tr><td class="bullet">•</td><td>L’assistance spécifique qui pourrait être demandée, comme le conseil en législation sociale, en matière financière, fiscale ou administrative, la présence à des réunions, etc.</td></tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: justify; padding-top: 10px;">
+                Cette liste n’est pas limitative ni exhaustive et vise toutes les prestations qui ne sont pas reprises dans la « description de la mission », telle que mentionnée à l’article 1.<br><br>
+                Sauf stipulation écrite contraire entre les parties, les services que le professionnel exécute pour le client, en dehors du cadre de la mission décrite ci-dessus, sont portés en compte au client, sur la base des tarifs horaires qui sont applicables au moment où les services en question sont fournis.<br><br>
+                Le montant mentionné ci-dessus a été calculé en tenant compte que toute l’information nécessaire à l’exécution des services est transmise à temps par le client et que cette information est complète, précise et structurée – ceci en exécution des obligations propres du client.<br><br>
+                Le cas échéant, si les manquements ne devaient pas cesser après que le client ait été mis en demeure d’y remédier par courrier recommandé, le professionnel pourra alors considérer que l’exécution de la convention est devenue impossible et constater la résolution de la convention aux torts du client, conformément aux conditions générales.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 3. – Facturation</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr><td>Le professionnel établira pour les prestations susmentionnées une note d’honoraires trimestrielle, qu’il adressera au client.</td></tr>
+    </table>
+
+    <div class="section-title">Article 4. – Indexation</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                Les honoraires sont adaptés annuellement le 1er janvier à l’index des prix à la consommation / à l’index santé / à l’index ABEX sur la base de la formule suivante : Nouveau tarif = ancien tarif x nouvel index / Index de base. L’index de base est celui du mois précédent la conclusion du contrat. La première indexation entrera en vigueur à partir du 1er janvier de l’année qui suit la conclusion du présent contrat.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 5. – Frais</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                Les honoraires ne comportent pas la TVA, les frais de publication à la Banque nationale de Belgique, les frais de déplacement, les livres légaux, les frais d’administration et de secrétariat, et d’autres frais avancés. Les autres frais et/ou débours effectués pour le compte du client sont facturés au prix coûtant.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 6. – Lieu d’exécution de la mission</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                Les pièces, livres et documents peuvent être déplacés. Le professionnel peut les détenir le temps nécessaire à l’exécution de sa (ses) mission(s). Le client a toujours le droit de les consulter, soit personnellement, soit par l’intermédiaire d’un (de) préposé(s) ou d’un (de) mandataire(s) porteur(s) d’une procuration écrite, à condition que ces pièces, livres et documents soient la propriété du client.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 7. – Conservation des pièces</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                Il incombe au client de conserver les pièces et documents comptables qui lui sont remis par le professionnel durant les délais légaux et réglementaires.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 8. – Collecte et traitement des données à caractère personnel</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                Dans le cadre de l’exécution de la présente mission, le professionnel sera amené à collecter et à traiter des données à caractère personnel conformément aux conditions générales.
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Article 9. – Confirmation et accord</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td>
+                En signant la lettre de mission, les parties confirment expressément leur accord avec les conditions qui sont reprises dans cette lettre de mission, ainsi qu’avec les conditions générales qui sont annexées à la présente lettre de mission et réputées constituer un ensemble.
+            </td>
+        </tr>
+    </table>
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-top: 30px; page-break-inside: avoid;">
+        <tr>
+            <td style="padding-bottom: 20px;">
+                Fait à <span class="dynamic-data">{{ settings.ville }}</span>, le <span class="dynamic-data">{{ date }}</span>, en deux exemplaires, dont chaque partie déclare en avoir reçu un.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td width="50%" valign="top">
+                            <strong>(lu et approuvé)</strong><br>
+                            <strong>dénomination :</strong> <span class="dynamic-data">{{ settings.nom }}</span><br>
+                            <strong>représentée par :</strong> <span class="dynamic-data">{{ settings.email }}</span><br>
+                            <br><br><br>_______________________
+                        </td>
+                        <td width="50%" valign="top">
+                            <strong>(lu et approuvé)</strong><br>
+                            <strong>dénomination :</strong> <span class="dynamic-data">{{ client.denomination }}</span><br>
+                            <strong>représentée par :</strong> <span class="dynamic-data">Son organe de gestion</span><br>
+                            <br><br><br>_______________________
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE HTML>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Lettre de Mission PP</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.4; text-align: justify; }
+        .dynamic-data { color: #0000FF !important; font-weight: bold; }
+        h1 { text-align: center; text-decoration: underline; text-transform: uppercase; font-size: 14pt; margin-bottom: 30px;}
+        h3 { background-color: #eee; padding: 5px; border-bottom: 1px solid #ccc; font-size: 11pt; margin-top: 20px; }
+        ul { margin-top: 5px; margin-bottom: 10px; }
+        li { margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+    <h1>LETTRE DE MISSION (PERSONNE PHYSIQUE)</h1>
+
+    <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
+
+    <div style="margin-bottom: 15px; border: 1px solid #ddd; padding: 10px;">
+        <strong>LE PROFESSIONNEL :</strong><br>
+        <span class="dynamic-data">{{ settings.nom|default:"VOTRE FIDUCIAIRE" }}</span><br>
+        Ayant son siège social : <span class="dynamic-data">{{ settings.rue }}, {{ settings.code_postal }} {{ settings.ville }}</span><br>
+        Représentée par <strong><span class="dynamic-data">{{ settings.email }}</span></strong><br>
+        Ci-après dénommée <em>« le professionnel »</em>,
+    </div>
+
+    <div style="margin-bottom: 15px; border: 1px solid #ddd; padding: 10px;">
+        <strong>LE CLIENT (Indépendant) :</strong><br>
+        Monsieur/Madame <strong><span class="dynamic-data">{{ client.nom_complet }}</span></strong><br>
+        Domicilié(e) / Exerçant à : <span class="dynamic-data">{{ client.rue }}, {{ client.code_postal }} {{ client.ville }}</span><br>
+        Numéro National : <span class="dynamic-data">{{ client.registre_national }}</span><br>
+        BCE / TVA : <strong><span class="dynamic-data">{{ client.numero_bce|default:"Non assujetti" }}</span></strong>
+        
+        {% if client.unites_etablissement.exists %}
+            <br><br><strong>Unités d'établissement :</strong><br>
+            {% for unit in client.unites_etablissement.all %}
+                - <span class="dynamic-data">{{ unit.adresse }}, {{ unit.code_postal }} {{ unit.localite }}</span><br>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <p>Il est convenu ce qui suit :</p>
+
+    <h3 style="background-color: #eee; padding: 5px; border-bottom: 1px solid #ccc;">Article 1. – Mission</h3>
+    <p>Le client confie au professionnel la mission suivante, spécifique à son activité d'indépendant (Personne Physique) :</p>
+    
+    <p><strong>DESCRIPTION DE LA MISSION :</strong></p>
+    
+    <p><u>Sous l’angle comptable :</u></p>
+    <ul>
+        <li>Tenue de la comptabilité (simplifiée ou double selon obligations légales).</li>
+        <li>Etablissement de la situation patrimoniale annuelle.</li>
+    </ul>
+
+    <p><u>Sous l’angle fiscal :</u></p>
+    <ul>
+        <li>Déclarations T.V.A. (<span class="dynamic-data">{{ client.get_regime_tva_display }}</span>) : <strong>OUI</strong></li>
+        <li>Listing Clients TVA annuel.</li>
+        <li><strong>Déclaration à l'Impôt des Personnes Physiques (IPP) :</strong> Partie 2 (Indépendant) et Partie 1 (Privée si mandatée).</li>
+        <li>Calcul des versements anticipés d'impôts.</li>
+        <li>Assistance lors des contrôles fiscaux.</li>
+    </ul>
+
+    <p><u>Sous l’angle social :</u></p>
+    <ul>
+        <li>Vérification des cotisations sociales et relations avec la Caisse d'Assurances Sociales.</li>
+    </ul>
+
+    <h3 style="background-color: #eee; padding: 5px; border-bottom: 1px solid #ccc;">Article 2. – Honoraires</h3>
+    
+    <div style="border: 2px solid #e67e22; padding: 15px; margin: 20px 0; background-color: #fff8e1; text-align: center;">
+        <p style="margin:0; font-weight: bold;">MODALITÉS DE FACTURATION :</p>
+        <p>
+            Les honoraires sont fixés soit au forfait, soit en régie selon le tarif horaire du cabinet affiché dans nos locaux.
+        </p>
+    </div>
+
+    <h3 style="background-color: #eee; padding: 5px; border-bottom: 1px solid #ccc;">Article 3. – Obligations du client</h3>
+    <p>Le client s'engage à fournir ses relevés bancaires professionnels et toutes factures en temps utile.</p>
+
+    <h3 style="background-color: #eee; padding: 5px; border-bottom: 1px solid #ccc;">Article 4 à 9. – Dispositions diverses</h3>
+    <p>Les honoraires sont indexés le 1er janvier. RGPD et secret professionnel s'appliquent.</p>
+    
+    <div style="margin-top: 40px; page-break-inside: avoid;">
+        <p>Fait à <span class="dynamic-data">{{ settings.ville }}</span>, le <span class="dynamic-data">{{ date }}</span>.</p>
+        
+        <table border="0" style="width: 100%; margin-top: 30px; border: none;">
+            <tr>
+                <td style="border: none; width: 50%; vertical-align: top;">
+                    <strong>Pour le Professionnel :</strong><br>
+                    <span class="dynamic-data">{{ settings.nom }}</span><br>
+                    <br><br>_______________________
+                </td>
+                <td style="border: none; width: 50%; vertical-align: top;">
+                    <strong>Pour le Client (Indépendant) :</strong><br>
+                    <span class="dynamic-data">{{ client.nom_complet }}</span><br>
+                    <br><br>_______________________
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

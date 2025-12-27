@@ -1,0 +1,317 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>
+
+<div class="min-h-screen bg-slate-50 p-6 flex flex-col h-screen overflow-hidden">
+
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-blue-600 p-6 mb-4 flex-none flex justify-between items-start">
+        <div class="flex items-start gap-4">
+            <div class="h-16 w-16 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center text-2xl font-bold shadow-md flex-shrink-0">
+                {{ email.sender_name|slice:":1" }}
+            </div>
+            
+            <div class="overflow-hidden">
+                <h1 class="text-2xl font-bold text-slate-800 mb-1 truncate">{{ email.subject }}</h1>
+                <div class="flex items-center text-slate-500 text-sm gap-3 flex-wrap">
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        {{ email.sender_email }}
+                    </span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Reçu le {{ email.received_at|date:"d/m/Y à H:i" }}
+                    </span>
+                    
+                    {% if email.client %}
+                        <span class="ml-2 px-2 py-0.5 rounded text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                            {{ email.client }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-3 flex-shrink-0">
+            <a href="{% url 'inbox:dashboard' %}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition-colors flex items-center gap-2">
+                ← Retour
+            </a>
+            {% if not email.is_processed %}
+                <button class="px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-sm transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Marquer traité
+                </button>
+            {% else %}
+                 <span class="px-4 py-2 rounded-lg bg-green-50 text-green-700 border border-green-200 font-bold flex items-center gap-2">
+                    ✓ Traité
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <div id="split-container" class="flex-1 flex flex-col lg:flex-row gap-0 overflow-hidden min-h-0 relative">
+
+        <div id="left-pane" class="flex flex-col gap-4 overflow-y-auto pr-2 pb-4 lg:w-[60%] w-full" style="min-width: 300px;">
+            
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-purple-500 flex-shrink-0">
+                <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-purple-100 text-purple-600 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <h2 class="font-bold text-slate-800 text-lg">Signalétique Message</h2>
+                </div>
+                <div class="p-6">
+                    <div class="prose max-w-none text-slate-600 leading-relaxed text-sm whitespace-pre-line font-medium select-text">
+                        {{ email.body_text }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-purple-200 border-t-4 border-t-purple-500 overflow-hidden flex-shrink-0">
+                <div class="p-4 bg-purple-50 border-b border-purple-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-purple-600 text-white flex items-center justify-center shadow-sm">
+                            ✨
+                        </div>
+                        <h2 class="font-bold text-purple-900">Assistant IA</h2>
+                    </div>
+                    
+                    {% if email.ai_suggested_reply %}
+                    <button onclick="useAI()" class="text-xs bg-white text-purple-700 border border-purple-200 px-3 py-1.5 rounded hover:bg-purple-100 font-bold shadow-sm transition-colors">
+                        Insérer dans la réponse ⤵
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="p-6 bg-gradient-to-b from-purple-50/30 to-white">
+                    
+                    {% if email.ai_suggested_reply %}
+                        <p class="text-sm text-slate-700 italic border-l-4 border-purple-300 pl-4 py-2 mb-4 bg-white rounded shadow-sm whitespace-pre-line leading-relaxed" id="ai-content-view">
+                            {{ email.ai_suggested_reply }}
+                        </p>
+                        <div class="text-xs text-slate-400 text-center mb-2">Pas satisfait ? Régénérez :</div>
+                    {% else %}
+                        <p class="text-sm text-slate-500 mb-4 text-center">
+                            L'IA n'a pas encore analysé ce mail. Cliquez ci-dessous pour générer une réponse.
+                        </p>
+                    {% endif %}
+
+                    <form method="post" class="flex flex-col gap-3">
+                        {% csrf_token %}
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-purple-800 mb-1 uppercase tracking-wide">
+                                Guider l'IA (Optionnel)
+                            </label>
+                            <textarea 
+                                name="ai_instructions" 
+                                rows="2" 
+                                class="w-full rounded border-purple-200 bg-white text-sm text-slate-700 focus:border-purple-500 focus:ring-purple-500 p-2 placeholder-purple-300"
+                                placeholder="Ex: Dis-lui non pour la réduction, mais propose un échelonnement..."
+                            ></textarea>
+                        </div>
+
+                        <div class="flex gap-2 justify-center">
+                            <button type="submit" name="generate_formal" class="flex-1 bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold py-2 px-4 rounded border border-purple-200 transition-colors flex items-center justify-center gap-2">
+                                <span>👔</span> Formel (Vous)
+                            </button>
+                            <button type="submit" name="generate_informal" class="flex-1 bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold py-2 px-4 rounded border border-purple-200 transition-colors flex items-center justify-center gap-2">
+                                <span>👋</span> Cool (Tu)
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="resizer" class="hidden lg:flex w-4 hover:w-4 cursor-col-resize items-center justify-center bg-transparent hover:bg-blue-50 transition-colors group z-10 -ml-2 -mr-2">
+            <div class="w-1 h-12 bg-slate-300 rounded group-hover:bg-blue-400 transition-colors"></div>
+        </div>
+
+        <div id="right-pane" class="flex-1 flex flex-col gap-4 overflow-y-auto pl-2 pb-4 lg:w-[40%] w-full" style="min-width: 350px;">
+
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-green-500 flex flex-col h-full min-h-[500px]">
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h2 class="font-bold text-slate-800 text-lg">Réponse</h2>
+                    </div>
+                </div>
+
+                <form method="post" class="flex-1 flex flex-col p-4 h-full relative">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">Modèle rapide</label>
+                        <select id="template-selector" onchange="insertTemplate()" class="w-full rounded-md border-slate-300 text-sm focus:border-green-500 focus:ring-green-500 bg-slate-50">
+                            <option value="">-- Choisir un modèle --</option>
+                            {% for t in templates %}
+                                <option value="{{ t.content|escapejs }}" data-subject="{{ t.subject|escapejs }}">
+                                    {{ t.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">Objet</label>
+                        <input type="text" name="subject" id="reply-subject" value="Re: {{ email.subject }}" 
+                               class="w-full rounded-md border-slate-300 text-sm font-bold text-slate-700 focus:border-green-500 focus:ring-green-500">
+                    </div>
+
+                    <div class="flex-1 mb-4 flex flex-col">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">Message</label>
+                        <textarea name="body" id="reply-body" class="w-full h-full" placeholder="Rédigez votre réponse ici..."></textarea>
+                    </div>
+
+                    <button type="submit" name="send_email" class="w-full bg-green-600 text-white py-2.5 rounded-lg font-bold shadow-sm hover:bg-green-700 transition-all flex items-center justify-center gap-2 mt-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Envoyer la réponse
+                    </button>
+                </form>
+            </div>
+
+            {% if email.is_billable %}
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-l-4 border-l-blue-500 p-4 flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center">
+                        💶
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Facturation</h3>
+                        <p class="text-xs text-slate-500">Prestation possible</p>
+                    </div>
+                </div>
+                <a href="{% url 'inbox:billable_list' %}" class="text-xs font-bold text-blue-600 hover:text-blue-800">
+                    Voir panier →
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const aiRawText = `{{ email.ai_suggested_reply|escapejs }}`;
+</script>
+
+<script>
+    // 1. Initialisation de l'éditeur TinyMCE
+    document.addEventListener('DOMContentLoaded', function() {
+        tinymce.init({
+            selector: '#reply-body',
+            height: '100%', 
+            menubar: false,
+            statusbar: false, // <--- C'EST ICI QU'ON CACHE LA BARRE DU BAS
+            plugins: 'lists link image table code help wordcount',
+            toolbar: 'undo redo | formatselect | ' +
+            'bold italic underline forecolor backcolor | alignleft aligncenter ' +
+            'alignright alignjustify | bullist numlist outdent indent | ' +
+            'removeformat | help',
+            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height: 1.5; }', 
+            promotion: false, 
+            branding: false,
+            base_url: 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3',
+            suffix: '.min'
+        });
+    });
+
+    // 2. Fonctions Intelligentes (Texte -> HTML)
+    function formatTextForEditor(text) {
+        if (!text) return "";
+        const paragraphs = text.split(/\n\s*\n/);
+        return paragraphs.map(para => {
+            const cleanPara = para.replace(/\n/g, '<br>');
+            return `<p>${cleanPara}</p>`;
+        }).join('');
+    }
+
+    function insertTemplate() {
+        const selector = document.getElementById('template-selector');
+        const selectedOption = selector.options[selector.selectedIndex];
+        
+        if (selectedOption.value) {
+            const htmlContent = formatTextForEditor(selectedOption.value);
+            tinymce.get('reply-body').setContent(htmlContent);
+
+            const templateSubject = selectedOption.getAttribute('data-subject');
+            if (templateSubject && templateSubject !== "None") {
+                 document.getElementById('reply-subject').value = templateSubject;
+            }
+        }
+    }
+
+    function useAI() {
+        if (aiRawText) {
+            const htmlContent = formatTextForEditor(aiRawText);
+            tinymce.get('reply-body').setContent(htmlContent);
+        }
+    }
+
+    // 3. LOGIQUE DE REDIMENSIONNEMENT
+    document.addEventListener('DOMContentLoaded', function () {
+        const resizer = document.getElementById('resizer');
+        const leftPane = document.getElementById('left-pane');
+        const rightPane = document.getElementById('right-pane');
+        const container = document.getElementById('split-container');
+        
+        const savedLeftWidth = localStorage.getItem('meti_email_split_pos');
+        if (savedLeftWidth && window.innerWidth >= 1024) {
+            leftPane.style.width = `${savedLeftWidth}%`;
+            leftPane.style.flex = "none";
+        }
+
+        let x = 0;
+        let leftWidth = 0;
+
+        const mouseDownHandler = function (e) {
+            x = e.clientX;
+            leftWidth = leftPane.getBoundingClientRect().width;
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('mouseup', mouseUpHandler);
+            resizer.classList.add('cursor-col-resize');
+            document.body.style.cursor = 'col-resize';
+            
+            leftPane.style.pointerEvents = 'none';
+            rightPane.style.pointerEvents = 'none';
+            leftPane.style.userSelect = 'none';
+            rightPane.style.userSelect = 'none';
+        };
+
+        const mouseMoveHandler = function (e) {
+            const dx = e.clientX - x;
+            const containerWidth = container.getBoundingClientRect().width;
+            const newLeftWidth = ((leftWidth + dx) * 100) / containerWidth;
+
+            if (newLeftWidth > 20 && newLeftWidth < 80) {
+                leftPane.style.width = `${newLeftWidth}%`;
+                leftPane.style.flex = "none";
+            }
+        };
+
+        const mouseUpHandler = function () {
+            document.removeEventListener('mousemove', mouseMoveHandler);
+            document.removeEventListener('mouseup', mouseUpHandler);
+            document.body.style.cursor = '';
+            
+            leftPane.style.pointerEvents = '';
+            rightPane.style.pointerEvents = '';
+            leftPane.style.removeProperty('user-select');
+            rightPane.style.removeProperty('user-select');
+
+            const finalWidthPercent = (leftPane.getBoundingClientRect().width / container.getBoundingClientRect().width) * 100;
+            localStorage.setItem('meti_email_split_pos', finalWidthPercent);
+        };
+
+        resizer.addEventListener('mousedown', mouseDownHandler);
+    });
+</script>
+{% endblock %}

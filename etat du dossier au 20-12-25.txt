@@ -1,0 +1,6 @@
+Application,Statut de ma mémoire,Fonctionnalité clé
+Core,✅ Complet,"Gestion du cabinet, Tarifs, PDF, Dashboard."
+Entities,✅ Complet,"Clients (PP/PM), Unités, GED, eID, Services BCE."
+Fiscal,✅ Complet,"Échéancier automatique, Matrice de suivi."
+Automation,⚡ Actif,Pont MyMinfin (CSAM).
+Legal / AML / Security,🏗️ Structures prêtes,Fichiers créés mais vides pour le moment.

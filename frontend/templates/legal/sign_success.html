@@ -1,0 +1,91 @@
+{% extends 'layout/base_public.html' %}
+
+{% block title %}Signature Confirmée{% endblock %}
+
+{% block header_title %}
+    {# Ce bloc est géré automatiquement par base_public.html (Logo) #}
+{% endblock %}
+
+{% block content %}
+<div class="text-center py-6">
+    
+    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-green-100 mb-6 animate-bounce">
+        <svg class="h-12 w-12 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+    </div>
+
+    <h3 class="text-3xl font-extrabold text-gray-900 mb-2">Document Signé !</h3>
+    <p class="text-gray-600 mb-8 text-lg">
+        Nous confirmons la réception de votre accord.<br>
+        <span class="text-sm text-gray-400">Un email de confirmation vient de vous être envoyé.</span>
+    </p>
+
+    <div class="bg-white border-2 border-gray-200 border-dashed rounded-xl p-6 mb-8 text-left relative overflow-hidden shadow-sm">
+        <div class="absolute top-0 right-0 bg-gray-100 px-3 py-1 rounded-bl-lg text-xs font-mono text-gray-500 border-b border-l border-gray-200">
+            eIDAS COMPLIANT
+        </div>
+
+        <h4 class="font-bold text-gray-800 mb-4 flex items-center uppercase tracking-wide text-sm">
+            <svg class="h-5 w-5 mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Certificat de Signature Électronique
+        </h4>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 text-sm">
+            
+            <div>
+                <p class="text-gray-500 text-xs uppercase font-semibold">Signataire Identifié</p>
+                <p class="font-medium text-gray-900">
+                    {% if ldm.client_pm %}{{ ldm.client_pm.denomination }}{% else %}{{ ldm.client_pp.nom_complet }}{% endif %}
+                </p>
+                <p class="text-xs text-gray-500">{{ ldm.client.email }}</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-xs uppercase font-semibold">Horodatage (UTC)</p>
+                <p class="font-medium text-gray-900 font-mono">{{ ldm.signed_at|date:"d/m/Y H:i:s" }}</p>
+            </div>
+
+            <div class="md:col-span-2 border-t border-gray-100 pt-3 mt-1">
+                <p class="text-gray-500 text-xs uppercase font-semibold mb-1">Empreinte Numérique (Audit Trail)</p>
+                
+                <div class="bg-gray-50 p-2 rounded text-xs font-mono text-gray-600 space-y-1 break-all border border-gray-100">
+                    <p><span class="text-gray-400">TOKEN ID :</span> {{ ldm.signing_token }}</p>
+                    <p><span class="text-gray-400">IP SOURCE :</span> {{ ldm.signed_ip|default:"Masquée" }}</p>
+                    <p><span class="text-gray-400">MÉTHODE :</span> OTP (Code Unique) + Lien Sécurisé HTTPS</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <p class="text-sm text-gray-500 italic mb-3">
+            Vous pouvez télécharger vos documents immédiatement ci-dessous :
+        </p>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+            {% if ldm.fichier %}
+            <a href="{{ ldm.fichier.url }}" download class="inline-flex items-center justify-center px-5 py-3 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 w-full sm:w-auto transition-colors">
+                <svg class="h-5 w-5 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+                Contrat Signé (PDF)
+            </a>
+            {% endif %}
+
+            <a href="{% url 'download_proof' ldm.signing_token %}" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto shadow-sm transition-colors">
+                <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Preuve de Signature (.txt)
+            </a>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-gray-100">
+            <a href="https://google.com" class="text-sm text-gray-400 hover:text-gray-600 underline decoration-dotted">
+                Fermer cette page
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
